@@ -25,6 +25,20 @@ class _KategoriUji implements RepositoryKategori {
   Future<void> buatDefault() async {}
 
   @override
+  Future<Kategori> buat({
+    required String nama,
+    required String namaIkon,
+    required int nilaiWarna,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> perbarui(Kategori kategori) async {}
+
+  @override
+  Future<void> hapus(int id) async {}
+
+  @override
   Future<void> reset() async {}
 
   @override

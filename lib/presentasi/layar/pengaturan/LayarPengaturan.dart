@@ -298,7 +298,8 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
                 title: const Text('Kelola Kategori'),
                 subtitle: const Text('Tambah, edit, atau nonaktifkan kategori'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () {},
+                onTap: () =>
+                    Navigator.pushNamed(context, RuteAplikasi.kelolaKategori),
               ),
             ),
             _bagianHeader('Data', tema),

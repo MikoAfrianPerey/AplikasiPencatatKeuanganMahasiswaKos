@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../data/repository/RepositoryKategori.dart';
+import '../data/repository/RepositoryTransaksi.dart';
 import '../layanan/LayananNotifikasi.dart';
 
 class ProviderPengaturan extends ChangeNotifier {
   final RepositoryKategori _repositoryKategori;
+  final RepositoryTransaksi _repositoryTransaksi;
   final LayananNotifikasi _notifikasi;
   double _ambangNotifikasi = 80;
   bool _pengingatHarian = true;
@@ -12,7 +14,11 @@ class ProviderPengaturan extends ChangeNotifier {
   bool _izinNotifikasi = false;
   bool _sedangMengaturNotifikasi = false;
 
-  ProviderPengaturan(this._repositoryKategori, this._notifikasi);
+  ProviderPengaturan(
+    this._repositoryKategori,
+    this._repositoryTransaksi,
+    this._notifikasi,
+  );
 
   double get ambangNotifikasi => _ambangNotifikasi;
   bool get pengingatHarian => _pengingatHarian;
@@ -72,6 +78,7 @@ class ProviderPengaturan extends ChangeNotifier {
 
   Future<void> resetDataDemo() async {
     await _repositoryKategori.reset();
+    await _repositoryTransaksi.hapusSemua();
     _simulasiError = false;
     notifyListeners();
   }

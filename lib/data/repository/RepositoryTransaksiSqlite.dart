@@ -98,6 +98,11 @@ class RepositoryTransaksiSqlite implements RepositoryTransaksi {
   }
 
   @override
+  Future<void> hapusSemua() async {
+    await _db.hapus('transaksi', where: '1 = 1', whereArgs: []);
+  }
+
+  @override
   Future<void> perbarui(
     int id, {
     int? idKategori,

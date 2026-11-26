@@ -11,7 +11,8 @@ class _ProfilUji implements RepositoryProfil {
   Future<Pengguna?> ambilProfil() async => tersimpan;
 
   @override
-  Future<Pengguna> perbarui({required String nama, required String email}) async {
+  Future<Pengguna> perbarui(
+      {required String nama, required String email}) async {
     tersimpan = Pengguna(nama: nama.trim(), email: email.trim().toLowerCase());
     return tersimpan!;
   }

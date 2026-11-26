@@ -16,6 +16,8 @@ abstract class RepositoryTransaksi {
 
   Future<void> hapus(int id);
 
+  Future<void> hapusSemua();
+
   Future<void> perbarui(
     int id, {
     int? idKategori,
@@ -80,6 +82,12 @@ class RepositoryTransaksiMock implements RepositoryTransaksi {
   Future<void> hapus(int id) async {
     await Future.delayed(jeda);
     _transaksi.removeWhere((item) => item.id == id);
+  }
+
+  @override
+  Future<void> hapusSemua() async {
+    await Future.delayed(jeda);
+    _transaksi.clear();
   }
 
   @override

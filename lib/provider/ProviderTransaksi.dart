@@ -216,6 +216,9 @@ class ProviderTransaksi extends ChangeNotifier {
         (throw Exception('Transaksi tidak ditemukan saat diperbarui'));
   }
 
+  static int hitungAmbang(int batas, double persen) =>
+      (batas * persen / 100).floor();
+
   Future<void> _cekBatasKategori(Transaksi transaksi) async {
     final notifikasi = _notifikasi;
     final repositoryPeriode = _repositoryPeriode;
@@ -225,7 +228,7 @@ class ProviderTransaksi extends ChangeNotifier {
       final batas = await _batasKategori(transaksi.idKategori);
       if (batas == null) return;
       final terpakai = await _totalTerpakai(transaksi.idKategori);
-      final ambang = (batas * _ambangBatas / 100).floor();
+      final ambang = hitungAmbang(batas, _ambangBatas);
       if (terpakai >= ambang) {
         await notifikasi.kirimPeringatanBatas(
           _kategoriTerpilih?.nama ?? 'kategori ini',

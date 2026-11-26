@@ -70,6 +70,11 @@ class RepositoryTransaksiApi implements RepositoryTransaksi {
   }
 
   @override
+  Future<void> hapusSemua() async {
+    await _kirim('DELETE', _endpoint);
+  }
+
+  @override
   Future<void> perbarui(
     int id, {
     int? idKategori,

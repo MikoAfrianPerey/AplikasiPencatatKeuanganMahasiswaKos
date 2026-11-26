@@ -66,6 +66,48 @@ class RepositoryKategoriSqlite implements RepositoryKategori {
   }
 
   @override
+  Future<Kategori> buat({
+    required String nama,
+    required String namaIkon,
+    required int nilaiWarna,
+  }) async {
+    final id = await _db.sisipkan('kategori', {
+      'nama': nama,
+      'nama_ikon': namaIkon,
+      'warna': nilaiWarna,
+      'adalah_default': 0,
+      'dibuat_pada': DateTime.now().toIso8601String(),
+    });
+    return Kategori(
+      id: id,
+      nama: nama,
+      namaIkon: namaIkon,
+      nilaiWarna: nilaiWarna,
+      adalahDefault: false,
+      dibuatPada: DateTime.now(),
+    );
+  }
+
+  @override
+  Future<void> perbarui(Kategori kategori) async {
+    await _db.perbarui(
+      'kategori',
+      {
+        'nama': kategori.nama,
+        'nama_ikon': kategori.namaIkon,
+        'warna': kategori.nilaiWarna,
+      },
+      where: 'id = ?',
+      whereArgs: [kategori.id],
+    );
+  }
+
+  @override
+  Future<void> hapus(int id) async {
+    await _db.hapus('kategori', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
   void aktifkanModeError() => _modeError = true;
 
   @override
