@@ -41,9 +41,6 @@ class _KeadaanLayarProfil extends State<LayarProfil> {
     if (!mounted) return;
     if (berhasil) {
       UmpanBalik.sukses(context, 'Sandi berhasil diubah');
-    } else if (profil.statusSandi.adalahError) {
-      UmpanBalik.galat(
-          context, profil.statusSandi.pesan ?? 'Gagal mengubah sandi');
     }
   }
 
