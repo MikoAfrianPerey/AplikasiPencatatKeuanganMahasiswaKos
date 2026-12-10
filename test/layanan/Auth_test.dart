@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:dompet_kos/layanan/LayananAuth.dart';
 import 'package:dompet_kos/provider/ProviderAuth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +63,23 @@ void main() {
     expect(tersimpan, isNot('rahasia123'));
     expect(tersimpan, isNotNull);
     expect(tersimpan!.isEmpty, isFalse);
+  });
+
+  test('akun lama SHA-256 dapat masuk lalu dimigrasi ke PBKDF2', () async {
+    final lama = base64Encode(sha256.convert(utf8.encode('rahasia123')).bytes);
+    SharedPreferences.setMockInitialValues({
+      'auth_nama': 'Miko',
+      'auth_email': 'miko@kampus.ac.id',
+      'auth_sandi': lama,
+      'auth_masuk': false,
+    });
+
+    final layanan = LayananAuth();
+    await layanan.masuk(email: 'miko@kampus.ac.id', sandi: 'rahasia123');
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('auth_sandi'), startsWith('pbkdf2\$'));
+    expect(prefs.getString('auth_sandi'), isNot(lama));
   });
 
   test('ProviderAuth mengubah state loading lalu sukses', () async {

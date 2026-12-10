@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repository/RepositoryProfil.dart';
+import '../inti/keamanan/SandiHash.dart';
 
 class Pengguna {
   final String nama;
@@ -53,8 +54,12 @@ class LayananAuth {
     if (emailTersimpan != email.trim().toLowerCase()) {
       throw Exception('Email atau sandi salah.');
     }
-    if (prefs.getString(_kunciSandi) != PenyimpananProfilLokal.hash(sandi)) {
+    final tersimpan = prefs.getString(_kunciSandi) ?? '';
+    if (!SandiHash.cocok(tersimpan, sandi)) {
       throw Exception('Email atau sandi salah.');
+    }
+    if (SandiHash.perluMigrasi(tersimpan)) {
+      await prefs.setString(_kunciSandi, SandiHash.buat(sandi));
     }
     await prefs.setBool(_kunciMasuk, true);
     return Pengguna(
