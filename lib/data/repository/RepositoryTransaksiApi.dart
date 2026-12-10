@@ -105,7 +105,7 @@ class RepositoryTransaksiApi implements RepositoryTransaksi {
   }
 
   Future<String> _kirim(String method, Uri uri, [Object? payload]) async {
-    LogAplikasi.info('API $method ${uri.path}${uri.query}');
+    LogAplikasi.info(LogAplikasi.ringkasPermintaan(method, uri));
     final request = await _client.openUrl(method, uri);
     request.headers.contentType = ContentType.json;
     if (payload != null) request.write(jsonEncode(payload));
