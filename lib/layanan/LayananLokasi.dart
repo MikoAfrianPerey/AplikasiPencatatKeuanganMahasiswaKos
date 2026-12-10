@@ -16,6 +16,9 @@ class HasilLokasi {
 }
 
 class LayananLokasi {
+  static String formatKoordinat(double lat, double lon) =>
+      '${lat.toStringAsFixed(3)}, ${lon.toStringAsFixed(3)}';
+
   Future<HasilLokasi> ambilLokasi() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -44,15 +47,13 @@ class LayananLokasi {
         timeLimit: const Duration(seconds: 25),
       );
       return HasilLokasi.berhasil(
-        '${posisi.latitude.toStringAsFixed(5)}, '
-        '${posisi.longitude.toStringAsFixed(5)}',
+        formatKoordinat(posisi.latitude, posisi.longitude),
       );
     } on TimeoutException {
       final terakhir = await Geolocator.getLastKnownPosition();
       if (terakhir != null) {
         return HasilLokasi.berhasil(
-          '${terakhir.latitude.toStringAsFixed(5)}, '
-          '${terakhir.longitude.toStringAsFixed(5)}',
+          formatKoordinat(terakhir.latitude, terakhir.longitude),
         );
       }
       return const HasilLokasi.batal(

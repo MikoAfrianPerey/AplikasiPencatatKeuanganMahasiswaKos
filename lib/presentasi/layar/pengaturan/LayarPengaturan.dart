@@ -11,6 +11,7 @@ import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
 import '../../../provider/ProviderAuth.dart';
 import '../../../provider/ProviderPengaturan.dart';
+import '../../widget/DialogPenjelasanIzin.dart';
 
 class LayarPengaturan extends StatefulWidget {
   const LayarPengaturan({super.key});
@@ -77,6 +78,14 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
   }
 
   Future<void> _izinkanNotifikasi(ProviderPengaturan pengaturan) async {
+    final setuju = await DialogPenjelasanIzin.tampilkan(
+      context,
+      judul: 'Izinkan Notifikasi?',
+      pesan: 'Notifikasi dipakai untuk mengingatkan mencatat transaksi dan '
+          'memperingatkan saat pengeluaran kategori mendekati batas. '
+          'Tidak ada data yang dikirim keluar perangkat.',
+    );
+    if (!setuju || !mounted) return;
     final diberikan = await pengaturan.mintaIzinNotifikasi();
     if (!mounted) return;
     if (diberikan) {

@@ -11,6 +11,7 @@ import '../../../inti/utils/PemformatTanggal.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
 import '../../../provider/ProviderTransaksi.dart';
+import '../../widget/DialogPenjelasanIzin.dart';
 import '../../widget/KartuPeringatan.dart';
 import '../../widget/KeypadAngka.dart';
 import '../../widget/StateKosong.dart';
@@ -60,6 +61,14 @@ class _KeadaanLayarTambahTransaksi extends State<LayarTambahTransaksi> {
   }
 
   Future<void> _ambilLokasi(ProviderTransaksi provider) async {
+    final setuju = await DialogPenjelasanIzin.tampilkan(
+      context,
+      judul: 'Lampirkan Lokasi?',
+      pesan: 'Lokasi hanya dipakai untuk menandai tempat transaksi dan '
+          'disimpan di perangkat ini. Lokasi dibulatkan ke ±110 meter '
+          'agar tidak terlalu presisi. Kamu boleh menolak.',
+    );
+    if (!setuju || !mounted) return;
     setState(() => _sedangMengambilLokasi = true);
     UmpanBalik.info(context, 'Mengambil lokasi perangkat...');
     final hasil = await LayananLokasi().ambilLokasi();
