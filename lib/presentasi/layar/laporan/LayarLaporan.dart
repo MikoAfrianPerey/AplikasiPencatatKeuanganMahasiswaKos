@@ -7,8 +7,12 @@ import '../../../data/repository/RepositoryKategori.dart';
 import '../../../data/repository/RepositoryTransaksi.dart';
 import '../../../inti/state/StatusData.dart';
 import '../../../inti/utils/DataBeranda.dart';
+import '../../../inti/utils/EksporCsv.dart';
+import '../../../inti/utils/LogAplikasi.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
+import '../../../inti/utils/PenyimpanLaporan.dart';
 import '../../../inti/utils/TataLetak.dart';
+import '../../../inti/utils/UmpanBalik.dart';
 import '../../widget/StateKosong.dart';
 import '../../widget/TampilanStatus.dart';
 
@@ -93,11 +97,41 @@ class _KeadaanLayarLaporan extends State<LayarLaporan>
     return harian;
   }
 
+  Future<void> _eksporCsv() async {
+    if (_data.transaksi.isEmpty) {
+      UmpanBalik.info(context, 'Belum ada transaksi untuk diekspor.');
+      return;
+    }
+    try {
+      final isi = EksporCsv.bangun(
+        _data.transaksi,
+        namaKategori: _data.namaKategori,
+      );
+      final lokasi = await PenyimpanLaporan.simpanCsv(
+        isi,
+        namaBerkas: PenyimpanLaporan.namaBerkasHarian(DateTime.now()),
+      );
+      if (!mounted) return;
+      UmpanBalik.sukses(context, 'CSV tersimpan di $lokasi');
+    } on Exception catch (error) {
+      LogAplikasi.error('Gagal mengekspor CSV', error: error);
+      if (!mounted) return;
+      UmpanBalik.galat(context, 'Gagal menyimpan CSV. Coba lagi.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Laporan'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.download),
+            tooltip: 'Ekspor CSV',
+            onPressed: _sedangMemuat ? null : _eksporCsv,
+          ),
+        ],
         bottom: TabBar(
           controller: _kontrolTab,
           tabs: const [
