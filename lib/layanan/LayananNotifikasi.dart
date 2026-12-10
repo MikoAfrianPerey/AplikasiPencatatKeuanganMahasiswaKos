@@ -13,6 +13,7 @@ class LayananNotifikasi {
 
   Future<bool> inisialisasi() async {
     tz.initializeTimeZones();
+    tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
     const pengaturanAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     final berhasil = await _plugin.initialize(

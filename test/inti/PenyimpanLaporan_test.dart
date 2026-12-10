@@ -25,4 +25,28 @@ void main() {
       'dompetkos_20260102.csv',
     );
   });
+
+  test('pilihFolder memakai folder eksternal bila tersedia', () async {
+    final eksternal = await Directory.systemTemp.createTemp('dompetkos_eks');
+    final cadangan = await Directory.systemTemp.createTemp('dompetkos_cad');
+    addTearDown(() => eksternal.delete(recursive: true));
+    addTearDown(() => cadangan.delete(recursive: true));
+
+    final hasil = await PenyimpanLaporan.pilihFolder(
+      eksternal: () async => eksternal,
+      cadangan: () async => cadangan,
+    );
+    expect(hasil.path, eksternal.path);
+  });
+
+  test('pilihFolder mundur ke folder cadangan bila eksternal null', () async {
+    final cadangan = await Directory.systemTemp.createTemp('dompetkos_cad');
+    addTearDown(() => cadangan.delete(recursive: true));
+
+    final hasil = await PenyimpanLaporan.pilihFolder(
+      eksternal: () async => null,
+      cadangan: () async => cadangan,
+    );
+    expect(hasil.path, cadangan.path);
+  });
 }

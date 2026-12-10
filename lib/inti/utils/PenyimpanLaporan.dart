@@ -6,12 +6,19 @@ import 'package:path_provider/path_provider.dart';
 class PenyimpanLaporan {
   const PenyimpanLaporan._();
 
+  static Future<Directory> pilihFolder({
+    Future<Directory?> Function()? eksternal,
+    Future<Directory> Function()? cadangan,
+  }) async =>
+      await (eksternal ?? getExternalStorageDirectory)() ??
+      await (cadangan ?? getApplicationDocumentsDirectory)();
+
   static Future<String> simpanCsv(
     String isi, {
     required String namaBerkas,
     Future<Directory> Function()? direktori,
   }) async {
-    final folder = await (direktori ?? getApplicationDocumentsDirectory)();
+    final folder = await (direktori ?? pilihFolder)();
     final berkas = File(path.join(folder.path, namaBerkas));
     await berkas.writeAsString(isi, flush: true);
     return berkas.path;

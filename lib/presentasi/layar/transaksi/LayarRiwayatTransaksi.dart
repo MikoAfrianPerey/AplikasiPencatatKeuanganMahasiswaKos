@@ -11,6 +11,7 @@ import '../../../inti/utils/FilterTransaksi.dart';
 import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/PemformatTanggal.dart';
+import '../../../inti/utils/PesanGalat.dart';
 import '../../../inti/utils/UmpanBalik.dart';
 import '../../widget/StateKosong.dart';
 import '../../widget/TampilanStatus.dart';
@@ -60,7 +61,7 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
       if (mounted) {
         setState(() {
           _sedangMemuat = false;
-          _error = pesanException(error);
+          _error = PesanGalat.ramah(error);
         });
       }
     }

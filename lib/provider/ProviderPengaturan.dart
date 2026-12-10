@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repository/RepositoryKategori.dart';
 import '../data/repository/RepositoryTransaksi.dart';
@@ -33,6 +34,22 @@ class ProviderPengaturan extends ChangeNotifier {
   String get labelPengingat => '${_jamPengingat.toString().padLeft(2, '0')}:'
       '${_menitPengingat.toString().padLeft(2, '0')}';
 
+  static const _kunciJam = 'pengingat_jam';
+  static const _kunciMenit = 'pengingat_menit';
+
+  Future<void> muatJamPengingat() async {
+    final prefs = await SharedPreferences.getInstance();
+    _jamPengingat = prefs.getInt(_kunciJam) ?? _jamPengingat;
+    _menitPengingat = prefs.getInt(_kunciMenit) ?? _menitPengingat;
+    notifyListeners();
+  }
+
+  Future<void> _simpanJam() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kunciJam, _jamPengingat);
+    await prefs.setInt(_kunciMenit, _menitPengingat);
+  }
+
   Future<bool> setJamPengingat(int jam, int menit) async {
     _jamPengingat = jam;
     _menitPengingat = menit;
@@ -46,6 +63,7 @@ class ProviderPengaturan extends ChangeNotifier {
         menit: menit,
       );
     }
+    await _simpanJam();
     notifyListeners();
     return _izinNotifikasi;
   }

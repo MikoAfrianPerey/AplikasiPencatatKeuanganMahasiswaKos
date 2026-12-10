@@ -29,7 +29,9 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
     if (_sudahCek) return;
     _sudahCek = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProviderPengaturan>().periksaIzinNotifikasi();
+      final pengaturan = context.read<ProviderPengaturan>();
+      pengaturan.periksaIzinNotifikasi();
+      pengaturan.muatJamPengingat();
     });
   }
 
@@ -106,6 +108,13 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
   }
 
   Future<void> _pilihJam(ProviderPengaturan pengaturan) async {
+    final setuju = await DialogPenjelasanIzin.tampilkan(
+      context,
+      judul: 'Izinkan Notifikasi?',
+      pesan: 'Waktu pengingat hanya bisa dijalankan jika notifikasi '
+          'diizinkan. Tidak ada data yang dikirim keluar perangkat.',
+    );
+    if (!setuju || !mounted) return;
     final dipilih = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(
@@ -115,8 +124,17 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
       helpText: 'Pilih waktu pengingat',
     );
     if (dipilih == null || !mounted) return;
-    await pengaturan.setJamPengingat(dipilih.hour, dipilih.minute);
+    final diizinkan =
+        await pengaturan.setJamPengingat(dipilih.hour, dipilih.minute);
     if (!mounted) return;
+    if (!diizinkan) {
+      UmpanBalik.galat(
+        context,
+        'Waktu tersimpan, tetapi pengingat tidak aktif karena izin notifikasi '
+        'ditolak.',
+      );
+      return;
+    }
     UmpanBalik.sukses(
       context,
       'Pengingat diatur ke ${pengaturan.labelPengingat}',

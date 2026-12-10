@@ -11,6 +11,7 @@ import '../../../inti/utils/DataBeranda.dart';
 import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/PemformatTanggal.dart';
+import '../../../inti/utils/PesanGalat.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
 import '../../widget/KartuSaldo.dart';
@@ -28,6 +29,7 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
   DataBeranda _data = const DataBeranda(transaksi: [], kategori: []);
   PeriodeBudget? _periode;
   bool _sedangMemuat = true;
+  String? _error;
 
   @override
   void initState() {
@@ -53,10 +55,16 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
           _data = data;
           _periode = periode;
           _sedangMemuat = false;
+          _error = null;
         });
       }
-    } catch (_) {
-      if (mounted) setState(() => _sedangMemuat = false);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _sedangMemuat = false;
+          _error = PesanGalat.ramah(error);
+        });
+      }
     }
   }
 
@@ -65,7 +73,9 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
   }
 
   void _bukaPengaturan(BuildContext context) {
-    Navigator.pushNamed(context, RuteAplikasi.pengaturan);
+    Navigator.pushNamed(context, RuteAplikasi.pengaturan).then((_) {
+      if (mounted) _muatData();
+    });
   }
 
   void _bukaRiwayat(BuildContext context) {
@@ -145,7 +155,17 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
       ),
       body: _sedangMemuat
           ? const IndikatorMemuat(pesan: 'Memuat data transaksi...')
-          : RefreshIndicator(
+          : _error != null
+              ? TampilanStatus(
+                  sedangMemuat: false,
+                  pesanMemuat: '',
+                  error: _error,
+                  judulError: 'Gagal memuat data',
+                  ikonError: Icons.wifi_off,
+                  saatCobaLagi: _muatData,
+                  child: const SizedBox.shrink(),
+                )
+              : RefreshIndicator(
               onRefresh: _muatData,
               child: TataLetak.pusatkan(
                 context,

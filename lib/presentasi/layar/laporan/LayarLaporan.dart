@@ -10,6 +10,7 @@ import '../../../inti/utils/DataBeranda.dart';
 import '../../../inti/utils/EksporCsv.dart';
 import '../../../inti/utils/LogAplikasi.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
+import '../../../inti/utils/PesanGalat.dart';
 import '../../../inti/utils/PenyimpanLaporan.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
@@ -64,7 +65,7 @@ class _KeadaanLayarLaporan extends State<LayarLaporan>
       if (!mounted) return;
       setState(() {
         _sedangMemuat = false;
-        _error = pesanException(error);
+        _error = PesanGalat.ramah(error);
       });
     }
   }
