@@ -42,11 +42,16 @@ class ItemKategori extends StatelessWidget {
           const SizedBox(height: 6),
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: nilaiIndicator,
-              minHeight: 8,
-              backgroundColor: tema.colorScheme.surfaceContainerHighest,
-              color: WarnaBatas.berdasarkanPersen(persen),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: nilaiIndicator),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              builder: (context, nilai, _) => LinearProgressIndicator(
+                value: nilai,
+                minHeight: 8,
+                backgroundColor: tema.colorScheme.surfaceContainerHighest,
+                color: WarnaBatas.berdasarkanPersen(persen),
+              ),
             ),
           ),
           const SizedBox(height: 4),

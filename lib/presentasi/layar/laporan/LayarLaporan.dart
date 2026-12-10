@@ -5,10 +5,15 @@ import 'package:provider/provider.dart';
 import '../../../data/model/Transaksi.dart';
 import '../../../data/repository/RepositoryKategori.dart';
 import '../../../data/repository/RepositoryTransaksi.dart';
-import '../../../inti/state/StatusData.dart';
 import '../../../inti/utils/DataBeranda.dart';
+import '../../../inti/utils/EksporCsv.dart';
+import '../../../inti/utils/LogAplikasi.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
+import '../../../inti/utils/PesanGalat.dart';
+import '../../../inti/utils/PenyimpanLaporan.dart';
 import '../../../inti/utils/TataLetak.dart';
+import '../../../inti/utils/UmpanBalik.dart';
+import '../shell/LayarShell.dart';
 import '../../widget/StateKosong.dart';
 import '../../widget/TampilanStatus.dart';
 
@@ -60,7 +65,7 @@ class _KeadaanLayarLaporan extends State<LayarLaporan>
       if (!mounted) return;
       setState(() {
         _sedangMemuat = false;
-        _error = pesanException(error);
+        _error = PesanGalat.ramah(error);
       });
     }
   }
@@ -93,33 +98,65 @@ class _KeadaanLayarLaporan extends State<LayarLaporan>
     return harian;
   }
 
+  Future<void> _eksporCsv() async {
+    if (_data.transaksi.isEmpty) {
+      UmpanBalik.info(context, 'Belum ada transaksi untuk diekspor.');
+      return;
+    }
+    try {
+      final isi = EksporCsv.bangun(
+        _data.transaksi,
+        namaKategori: _data.namaKategori,
+      );
+      final lokasi = await PenyimpanLaporan.simpanCsv(
+        isi,
+        namaBerkas: PenyimpanLaporan.namaBerkasHarian(DateTime.now()),
+      );
+      if (!mounted) return;
+      UmpanBalik.sukses(context, 'CSV tersimpan di $lokasi');
+    } on Exception catch (error) {
+      LogAplikasi.error('Gagal mengekspor CSV', error: error);
+      if (!mounted) return;
+      UmpanBalik.galat(context, 'Gagal menyimpan CSV. Coba lagi.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Laporan'),
-        bottom: TabBar(
-          controller: _kontrolTab,
-          tabs: const [
-            Tab(text: 'Mingguan'),
-            Tab(text: 'Bulanan'),
+    return ScaffoldNavigasi(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Laporan'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.download),
+              tooltip: 'Ekspor CSV',
+              onPressed: _sedangMemuat ? null : _eksporCsv,
+            ),
           ],
-        ),
-      ),
-      body: TampilanStatus(
-        sedangMemuat: _sedangMemuat,
-        pesanMemuat: 'Menghitung laporan...',
-        error: _error,
-        judulError: 'Gagal memuat laporan',
-        ikonError: Icons.cloud_off,
-        saatCobaLagi: _muatData,
-        child: LayarTataLetak(
-          child: TabBarView(
+          bottom: TabBar(
             controller: _kontrolTab,
-            children: [
-              _tabLaporan(true),
-              _tabLaporan(false),
+            tabs: const [
+              Tab(text: 'Mingguan'),
+              Tab(text: 'Bulanan'),
             ],
+          ),
+        ),
+        body: TampilanStatus(
+          sedangMemuat: _sedangMemuat,
+          pesanMemuat: 'Menghitung laporan...',
+          error: _error,
+          judulError: 'Gagal memuat laporan',
+          ikonError: Icons.cloud_off,
+          saatCobaLagi: _muatData,
+          child: LayarTataLetak(
+            child: TabBarView(
+              controller: _kontrolTab,
+              children: [
+                _AnimatedTab(child: _tabLaporan(true)),
+                _AnimatedTab(child: _tabLaporan(false)),
+              ],
+            ),
           ),
         ),
       ),
@@ -351,5 +388,28 @@ class LayarTataLetak extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TataLetak.pusatkan(context, child);
+  }
+}
+
+class _AnimatedTab extends StatelessWidget {
+  final Widget child;
+
+  const _AnimatedTab({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeOut,
+      builder: (context, nilai, anak) => Opacity(
+        opacity: nilai,
+        child: Transform.translate(
+          offset: Offset(0, (1 - nilai) * 12),
+          child: anak,
+        ),
+      ),
+      child: child,
+    );
   }
 }

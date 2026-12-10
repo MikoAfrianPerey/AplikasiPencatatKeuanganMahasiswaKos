@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../inti/utils/TataLetak.dart';
 
@@ -40,9 +41,10 @@ class KeypadAngka extends StatelessWidget {
         return FilledButton(
           onPressed: nonaktif
               ? null
-              : adalahHapus
-                  ? saatHapus
-                  : () => saatKetik(nilai),
+              : () {
+                  HapticFeedback.lightImpact();
+                  adalahHapus ? saatHapus() : saatKetik(nilai);
+                },
           style: FilledButton.styleFrom(
             backgroundColor: adalahHapus
                 ? tema.colorScheme.errorContainer

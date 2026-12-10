@@ -1,4 +1,5 @@
 import 'package:dompet_kos/data/model/Transaksi.dart';
+import 'package:dompet_kos/layanan/LayananLokasi.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -32,5 +33,19 @@ void main() {
       () => Transaksi.dariMap({...dasar, 'lokasi': 12345}),
       throwsFormatException,
     );
+  });
+
+  group('formatKoordinat', () {
+    test('dibulatkan ke 3 desimal', () {
+      expect(
+        LayananLokasi.formatKoordinat(-6.2087634, 106.8455990),
+        '-6.209, 106.846',
+      );
+    });
+
+    test('tidak memuat lebih dari 3 desimal', () {
+      final hasil = LayananLokasi.formatKoordinat(-6.2087634, 106.8455990);
+      expect(RegExp(r'\.\d{4,}').hasMatch(hasil), isFalse);
+    });
   });
 }

@@ -15,6 +15,7 @@ import 'inti/tema/Tema.dart';
 import 'layanan/LayananAuth.dart';
 import 'layanan/LayananNotifikasi.dart';
 import 'provider/ProviderAuth.dart';
+import 'provider/ProviderKategori.dart';
 import 'provider/ProviderOnboarding.dart';
 import 'provider/ProviderPengaturan.dart';
 import 'provider/ProviderProfil.dart';
@@ -73,11 +74,16 @@ class AplikasiDompetKos extends StatelessWidget {
         ChangeNotifierProvider<ProviderPengaturan>(
           create: (context) => ProviderPengaturan(
             context.read<RepositoryKategori>(),
+            context.read<RepositoryTransaksi>(),
             context.read<LayananNotifikasi>(),
           ),
         ),
         ChangeNotifierProvider<ProviderProfil>(
           create: (context) => ProviderProfil(context.read<RepositoryProfil>()),
+        ),
+        ChangeNotifierProvider<ProviderKategori>(
+          create: (context) =>
+              ProviderKategori(context.read<RepositoryKategori>()),
         ),
       ],
       child: MaterialApp(

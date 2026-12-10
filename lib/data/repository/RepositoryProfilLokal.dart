@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../inti/keamanan/SandiHash.dart';
 import '../../layanan/LayananAuth.dart';
 import 'RepositoryProfil.dart';
 
@@ -38,13 +39,10 @@ class RepositoryProfilLokal implements RepositoryProfil {
     required String sandiBaru,
   }) async {
     final prefs = await _prefs;
-    if (prefs.getString(_kunciSandi) !=
-        PenyimpananProfilLokal.hash(sandiLama)) {
+    final tersimpan = prefs.getString(_kunciSandi) ?? '';
+    if (!SandiHash.cocok(tersimpan, sandiLama)) {
       throw Exception('Sandi lama tidak sesuai.');
     }
-    await prefs.setString(
-      _kunciSandi,
-      PenyimpananProfilLokal.hash(sandiBaru),
-    );
+    await prefs.setString(_kunciSandi, SandiHash.buat(sandiBaru));
   }
 }

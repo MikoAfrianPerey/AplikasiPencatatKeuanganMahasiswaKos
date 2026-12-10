@@ -7,6 +7,7 @@ import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
+import '../../../layanan/LayananNotifikasi.dart';
 import '../../../provider/ProviderOnboarding.dart';
 import '../../widget/BidangTeks.dart';
 import '../../widget/StateKosong.dart';
@@ -41,7 +42,16 @@ class _KeadaanLayarOnboarding extends State<LayarOnboarding> {
     if (!mounted) return;
     final status = provider.statusSimpan;
     if (status.adalahSukses) {
-      Navigator.pushReplacementNamed(context, RuteAplikasi.dashboard);
+      if (provider.izinNotifikasi) {
+        await context.read<LayananNotifikasi>().mintaIzin();
+        if (!mounted) return;
+      }
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop(true);
+      } else {
+        navigator.pushReplacementNamed(RuteAplikasi.dashboard);
+      }
     } else if (status.adalahError) {
       UmpanBalik.galat(context, status.pesan ?? 'Gagal menyimpan periode');
     }

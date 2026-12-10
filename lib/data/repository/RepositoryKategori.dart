@@ -5,6 +5,16 @@ abstract class RepositoryKategori {
 
   Future<void> buatDefault();
 
+  Future<Kategori> buat({
+    required String nama,
+    required String namaIkon,
+    required int nilaiWarna,
+  });
+
+  Future<void> perbarui(Kategori kategori);
+
+  Future<void> hapus(int id);
+
   void aktifkanModeError();
 
   void nonaktifkanModeError();
@@ -35,6 +45,39 @@ class RepositoryKategoriMock implements RepositoryKategori {
   Future<void> buatDefault() async {
     await Future.delayed(jeda);
     isiKategoriDefault();
+  }
+
+  @override
+  Future<Kategori> buat({
+    required String nama,
+    required String namaIkon,
+    required int nilaiWarna,
+  }) async {
+    await Future.delayed(jeda);
+    final id = _kategori.fold<int>(0, (m, k) => k.id > m ? k.id : m) + 1;
+    final kategori = Kategori(
+      id: id,
+      nama: nama,
+      namaIkon: namaIkon,
+      nilaiWarna: nilaiWarna,
+      adalahDefault: false,
+      dibuatPada: DateTime.now(),
+    );
+    _kategori.add(kategori);
+    return kategori;
+  }
+
+  @override
+  Future<void> perbarui(Kategori kategori) async {
+    await Future.delayed(jeda);
+    final index = _kategori.indexWhere((k) => k.id == kategori.id);
+    if (index >= 0) _kategori[index] = kategori;
+  }
+
+  @override
+  Future<void> hapus(int id) async {
+    await Future.delayed(jeda);
+    _kategori.removeWhere((k) => k.id == id);
   }
 
   void isiKategoriDefault() {

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:dompet_kos/data/model/Transaksi.dart';
 import 'package:dompet_kos/data/repository/RepositoryTransaksiApi.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _transaksi = {
@@ -98,5 +99,20 @@ void main() {
   test('JSON rusak: mengembalikan FormatException', () async {
     mode = 'json';
     expect(repository.ambilSemua(), throwsFormatException);
+  });
+
+  test('log permintaan tidak memuat query id', () async {
+    final log = <String>[];
+    final asli = debugPrint;
+    debugPrint = (String? pesan, {int? wrapWidth}) {
+      if (pesan != null) log.add(pesan);
+    };
+    try {
+      await repository.ambilBerdasarkanId(7);
+    } finally {
+      debugPrint = asli;
+    }
+    expect(log.any((l) => l.contains('id=7')), isFalse);
+    expect(log.any((l) => l.contains('API GET /transaksi')), isTrue);
   });
 }

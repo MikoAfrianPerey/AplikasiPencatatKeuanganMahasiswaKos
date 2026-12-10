@@ -20,7 +20,8 @@ class ProviderOnboarding extends ChangeNotifier {
   String? _errorTotalBatas;
   bool _izinNotifikasi = false;
 
-  final TextEditingController controllerPemasukan = TextEditingController();
+  late final TextEditingController controllerPemasukan = TextEditingController()
+    ..addListener(notifyListeners);
   final Map<int, TextEditingController> controllerBatas = {};
 
   StatusData<List<Kategori>> get statusKategori => _statusKategori;
@@ -43,7 +44,18 @@ class ProviderOnboarding extends ChangeNotifier {
         _statusKategori = const StatusData.kosong();
       } else {
         _statusKategori = StatusData.sukses(hasil);
-        _siapkanController(hasil);
+        final periode = await _repositoryPeriode.ambilPeriodeAktif();
+        final batas = periode == null
+            ? const <int, int>{}
+            : {
+                for (final item
+                    in await _repositoryPeriode.ambilBatasPeriode(periode.id))
+                  item.idKategori: item.jumlahBatas,
+              };
+        if (periode != null) {
+          controllerPemasukan.text = '${periode.totalPemasukan}';
+        }
+        _siapkanController(hasil, batas);
       }
     } on Exception catch (e) {
       LogAplikasi.error('Gagal memuat kategori onboarding', error: e);
@@ -57,17 +69,18 @@ class ProviderOnboarding extends ChangeNotifier {
     await muatKategori();
   }
 
-  void _siapkanController(List<Kategori> daftar) {
+  void _siapkanController(List<Kategori> daftar, Map<int, int> batas) {
     for (final controller in controllerBatas.values) {
       controller.dispose();
     }
     controllerBatas.clear();
     for (final item in daftar) {
-      final controller = TextEditingController(text: '0');
+      final controller = TextEditingController(
+        text: '${batas[item.id] ?? 0}',
+      );
       controller.addListener(notifyListeners);
       controllerBatas[item.id] = controller;
     }
-    controllerPemasukan.addListener(notifyListeners);
   }
 
   int get _totalPemasukan => int.tryParse(controllerPemasukan.text) ?? 0;

@@ -1,7 +1,4 @@
-import 'dart:convert';
-
-import 'package:crypto/crypto.dart';
-
+import '../../inti/keamanan/SandiHash.dart';
 import '../../layanan/LayananAuth.dart';
 
 abstract class RepositoryProfil {
@@ -21,6 +18,5 @@ class PenyimpananProfilLokal {
   static const kunciSandi = 'auth_sandi';
   static const kunciMasuk = 'auth_masuk';
 
-  static String hash(String sandi) =>
-      base64Encode(sha256.convert(utf8.encode(sandi)).bytes);
+  static String hash(String sandi) => SandiHash.buat(sandi);
 }
