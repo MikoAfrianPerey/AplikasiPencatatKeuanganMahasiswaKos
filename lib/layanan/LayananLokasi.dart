@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:geolocator/geolocator.dart';
 
+import '../inti/utils/LogAplikasi.dart';
+
 class HasilLokasi {
   final String? label;
   final String? pesan;
@@ -57,7 +59,8 @@ class LayananLokasi {
         'Lokasi belum tersedia. Coba lagi di area terbuka.',
       );
     } on Exception catch (error) {
-      return HasilLokasi.batal('Gagal mengambil lokasi: $error');
+      LogAplikasi.error('Gagal mengambil lokasi', error: error);
+      return const HasilLokasi.batal('Gagal mengambil lokasi. Coba lagi.');
     }
   }
 }

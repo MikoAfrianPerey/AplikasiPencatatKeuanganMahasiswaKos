@@ -33,4 +33,31 @@ void main() {
       );
     });
   });
+
+  group('gerbang rilis', () {
+    test('debug dan info ditahan pada rilis', () {
+      expect(LogAplikasi.bolehTulis(LevelLog.debug, rilis: true), isFalse);
+      expect(LogAplikasi.bolehTulis(LevelLog.info, rilis: true), isFalse);
+    });
+
+    test('peringatan dan error tetap ditulis pada rilis', () {
+      expect(LogAplikasi.bolehTulis(LevelLog.peringatan, rilis: true), isTrue);
+      expect(LogAplikasi.bolehTulis(LevelLog.error, rilis: true), isTrue);
+    });
+
+    test('semua level ditulis saat debug', () {
+      for (final level in LevelLog.values) {
+        expect(LogAplikasi.bolehTulis(level, rilis: false), isTrue);
+      }
+    });
+
+    test('ringkasan permintaan membuang query string', () {
+      final hasil = LogAplikasi.ringkasPermintaan(
+        'DELETE',
+        Uri.parse('http://10.0.2.2:8080/transaksi?id=42'),
+      );
+      expect(hasil, 'API DELETE /transaksi');
+      expect(hasil, isNot(contains('id=42')));
+    });
+  });
 }

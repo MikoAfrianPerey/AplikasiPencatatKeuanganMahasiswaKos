@@ -106,8 +106,10 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
       await repoTransaksi.hapus(transaksi.id);
       await _muatData();
       if (mounted) UmpanBalik.sukses(context, 'Transaksi berhasil dihapus');
-    } on Exception catch (error) {
-      if (mounted) UmpanBalik.galat(context, 'Gagal menghapus: $error');
+    } on Exception {
+      if (mounted) {
+        UmpanBalik.galat(context, 'Gagal menghapus transaksi. Coba lagi.');
+      }
     }
   }
 
