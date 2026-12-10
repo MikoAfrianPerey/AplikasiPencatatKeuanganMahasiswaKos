@@ -2,6 +2,7 @@ import '../../data/model/Kategori.dart';
 import '../../data/model/Transaksi.dart';
 import '../../data/repository/RepositoryKategori.dart';
 import '../../data/repository/RepositoryTransaksi.dart';
+import 'FilterTransaksi.dart';
 
 class DataBeranda {
   final List<Transaksi> transaksi;
@@ -17,6 +18,14 @@ class DataBeranda {
     final daftarKategori = await kategori.ambilSemua();
     return DataBeranda(transaksi: daftarTransaksi, kategori: daftarKategori);
   }
+
+  DataBeranda denganRentang(DateTime mulai, DateTime akhir) => DataBeranda(
+        transaksi:
+            FilterTransaksi.rentang(transaksi, mulai: mulai, akhir: akhir),
+        kategori: kategori,
+      );
+
+  DataBeranda kosong() => DataBeranda(transaksi: const [], kategori: kategori);
 
   Kategori? cariKategori(int idKategori) {
     for (final item in kategori) {

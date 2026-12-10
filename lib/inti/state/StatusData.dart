@@ -1,3 +1,7 @@
+import '../utils/PesanGalat.dart';
+
+export '../utils/PesanGalat.dart' show pesanException;
+
 enum Status { initial, loading, sukses, kosong, error }
 
 class StatusData<T> {
@@ -34,8 +38,5 @@ class StatusData<T> {
   bool get adalahError => status == Status.error;
 
   static StatusData<Never> dariError(Exception error) =>
-      StatusData<Never>.error(pesanException(error));
+      StatusData<Never>.error(PesanGalat.ramah(error));
 }
-
-String pesanException(Object error) =>
-    error.toString().replaceFirst('Exception: ', '');

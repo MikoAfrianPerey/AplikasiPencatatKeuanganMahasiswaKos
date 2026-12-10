@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:geolocator/geolocator.dart';
 
+import '../inti/utils/LogAplikasi.dart';
+
 class HasilLokasi {
   final String? label;
   final String? pesan;
@@ -14,6 +16,9 @@ class HasilLokasi {
 }
 
 class LayananLokasi {
+  static String formatKoordinat(double lat, double lon) =>
+      '${lat.toStringAsFixed(3)}, ${lon.toStringAsFixed(3)}';
+
   Future<HasilLokasi> ambilLokasi() async {
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
@@ -42,22 +47,21 @@ class LayananLokasi {
         timeLimit: const Duration(seconds: 25),
       );
       return HasilLokasi.berhasil(
-        '${posisi.latitude.toStringAsFixed(5)}, '
-        '${posisi.longitude.toStringAsFixed(5)}',
+        formatKoordinat(posisi.latitude, posisi.longitude),
       );
     } on TimeoutException {
       final terakhir = await Geolocator.getLastKnownPosition();
       if (terakhir != null) {
         return HasilLokasi.berhasil(
-          '${terakhir.latitude.toStringAsFixed(5)}, '
-          '${terakhir.longitude.toStringAsFixed(5)}',
+          formatKoordinat(terakhir.latitude, terakhir.longitude),
         );
       }
       return const HasilLokasi.batal(
         'Lokasi belum tersedia. Coba lagi di area terbuka.',
       );
     } on Exception catch (error) {
-      return HasilLokasi.batal('Gagal mengambil lokasi: $error');
+      LogAplikasi.error('Gagal mengambil lokasi', error: error);
+      return const HasilLokasi.batal('Gagal mengambil lokasi. Coba lagi.');
     }
   }
 }

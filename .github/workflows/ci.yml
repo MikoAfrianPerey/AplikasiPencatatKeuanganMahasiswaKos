@@ -1,0 +1,56 @@
+name: CI v1.0_dev
+
+on:
+  push:
+    branches: [v1.0_dev, v1.0, v1.1]
+  pull_request:
+    branches: [v1.0_dev]
+
+jobs:
+  test:
+    name: Unit Test (200)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: stable
+      - run: flutter pub get
+      - name: Jalankan unit test
+        run: flutter test
+      - name: Upload laporan test (opsional)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: |
+            build/test_cache
+
+  build:
+    name: Build APK Release
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: stable
+      - run: flutter pub get
+      - name: Build APK release
+        run: flutter build apk --release
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  deploy:
+    name: Deploy (tandai rilis)
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/v1.0' || github.ref == 'refs/heads/v1.1'
+    steps:
+      - name: Tandai siap rilis
+        run: echo "Build hijau - siap untuk testing Live"

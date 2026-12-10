@@ -89,10 +89,17 @@ Future<void> _layani(HttpRequest request, File file) async {
       }
     case 'DELETE':
       final panjangAwal = data.length;
-      data.removeWhere((item) => item['id'] == id);
-      if (data.length == panjangAwal) response.statusCode = HttpStatus.notFound;
+      if (id == null) {
+        data.clear();
+        response.write(jsonEncode({'dihapus': true}));
+      } else {
+        data.removeWhere((item) => item['id'] == id);
+        if (data.length == panjangAwal) {
+          response.statusCode = HttpStatus.notFound;
+        }
+        response.write(jsonEncode({'dihapus': data.length != panjangAwal}));
+      }
       await file.writeAsString(jsonEncode(data));
-      response.write(jsonEncode({'dihapus': data.length != panjangAwal}));
     default:
       response.statusCode = HttpStatus.methodNotAllowed;
       response.write(jsonEncode({'error': 'Metode tidak didukung'}));

@@ -70,6 +70,11 @@ class RepositoryTransaksiApi implements RepositoryTransaksi {
   }
 
   @override
+  Future<void> hapusSemua() async {
+    await _kirim('DELETE', _endpoint);
+  }
+
+  @override
   Future<void> perbarui(
     int id, {
     int? idKategori,
@@ -100,7 +105,7 @@ class RepositoryTransaksiApi implements RepositoryTransaksi {
   }
 
   Future<String> _kirim(String method, Uri uri, [Object? payload]) async {
-    LogAplikasi.info('API $method ${uri.path}${uri.query}');
+    LogAplikasi.info(LogAplikasi.ringkasPermintaan(method, uri));
     final request = await _client.openUrl(method, uri);
     request.headers.contentType = ContentType.json;
     if (payload != null) request.write(jsonEncode(payload));

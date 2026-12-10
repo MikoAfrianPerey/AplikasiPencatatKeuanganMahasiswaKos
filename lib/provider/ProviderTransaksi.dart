@@ -15,14 +15,17 @@ class ProviderTransaksi extends ChangeNotifier {
   final RepositoryTransaksi _repositoryTransaksi;
   final RepositoryPeriodeBudget? _repositoryPeriode;
   final LayananNotifikasi? _notifikasi;
+  final double _ambangBatas;
 
   ProviderTransaksi(
     this._repositoryKategori,
     this._repositoryTransaksi, {
     RepositoryPeriodeBudget? repositoryPeriode,
     LayananNotifikasi? notifikasi,
+    double ambangBatas = 80,
   })  : _repositoryPeriode = repositoryPeriode,
-        _notifikasi = notifikasi;
+        _notifikasi = notifikasi,
+        _ambangBatas = ambangBatas;
 
   StatusData<List<Kategori>> _statusKategori = const StatusData.loading();
   StatusData<Transaksi> _statusSimpan = const StatusData.initial();
@@ -98,13 +101,16 @@ class ProviderTransaksi extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const int _panjangMaksJumlah = 12;
+
   void ketik(String nilai) {
-    if (_jumlah == '0' && nilai != '000') {
-      _jumlah = nilai;
-    } else if (_jumlah == '0' && nilai == '000') {
-      _jumlah = '0';
+    final digit = nilai == '000' ? '000' : nilai;
+    if (_jumlah == '0') {
+      _jumlah = digit == '000' ? '0' : digit;
     } else {
-      _jumlah += nilai;
+      final gabungan = _jumlah + digit;
+      if (gabungan.length > _panjangMaksJumlah) return;
+      _jumlah = gabungan;
     }
     notifyListeners();
   }
@@ -210,6 +216,9 @@ class ProviderTransaksi extends ChangeNotifier {
         (throw Exception('Transaksi tidak ditemukan saat diperbarui'));
   }
 
+  static int hitungAmbang(int batas, double persen) =>
+      (batas * persen / 100).floor();
+
   Future<void> _cekBatasKategori(Transaksi transaksi) async {
     final notifikasi = _notifikasi;
     final repositoryPeriode = _repositoryPeriode;
@@ -219,7 +228,8 @@ class ProviderTransaksi extends ChangeNotifier {
       final batas = await _batasKategori(transaksi.idKategori);
       if (batas == null) return;
       final terpakai = await _totalTerpakai(transaksi.idKategori);
-      if (terpakai >= batas) {
+      final ambang = hitungAmbang(batas, _ambangBatas);
+      if (terpakai >= ambang) {
         await notifikasi.kirimPeringatanBatas(
           _kategoriTerpilih?.nama ?? 'kategori ini',
         );

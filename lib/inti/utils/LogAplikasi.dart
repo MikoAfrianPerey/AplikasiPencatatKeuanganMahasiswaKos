@@ -15,11 +15,19 @@ class LogAplikasi {
 
   static void error(String pesan, {Object? error, StackTrace? stack}) {
     _tulis(LevelLog.error, pesan);
+    if (kReleaseMode) return;
     if (error != null) developer.log('$pesan: $error', name: 'DompetKos');
-    if (stack != null) developer.log('$pesan', name: 'DompetKos', error: stack);
+    if (stack != null) developer.log(pesan, name: 'DompetKos', error: stack);
   }
 
+  static bool bolehTulis(LevelLog level, {required bool rilis}) =>
+      !rilis || level == LevelLog.peringatan || level == LevelLog.error;
+
+  static String ringkasPermintaan(String metode, Uri uri) =>
+      'API $metode ${uri.path}';
+
   static void _tulis(LevelLog level, String pesan) {
+    if (!bolehTulis(level, rilis: kReleaseMode)) return;
     final namaLevel = level.name.toUpperCase();
     developer.log(
       '[$namaLevel] $pesan',

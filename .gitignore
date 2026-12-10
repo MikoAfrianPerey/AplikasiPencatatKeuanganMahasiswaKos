@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Artefak rilis (JANGAN masuk repo — lihat R-06)
+/dist/
+*.apk
