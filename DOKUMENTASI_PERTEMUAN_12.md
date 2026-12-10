@@ -141,6 +141,9 @@ exception platform ke snackbar pengguna.
 | R-10 | Ganti `$error` dengan pesan generik |
 | R-11 | Bungkus seluruh penulisan log dengan `kDebugMode` atau `kReleaseMode` check |
 
+> **Status v1.1:** R-07 (signing keystore produksi) belum ditutup — butuh keystore
+> milik pemilik proyek. Lihat `DOKUMENTASI_FINAL_V1_1.md`.
+
 ## Bukti pada kode
 
 | Berkas | Baris | Terkait |
