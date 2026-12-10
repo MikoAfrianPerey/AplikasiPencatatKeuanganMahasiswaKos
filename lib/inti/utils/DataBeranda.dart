@@ -7,8 +7,13 @@ import 'FilterTransaksi.dart';
 class DataBeranda {
   final List<Transaksi> transaksi;
   final List<Kategori> kategori;
+  final int? anggaranPemasukan;
 
-  const DataBeranda({required this.transaksi, required this.kategori});
+  const DataBeranda({
+    required this.transaksi,
+    required this.kategori,
+    this.anggaranPemasukan,
+  });
 
   static Future<DataBeranda> muat({
     required RepositoryTransaksi transaksi,
@@ -27,6 +32,12 @@ class DataBeranda {
 
   DataBeranda kosong() => DataBeranda(transaksi: const [], kategori: kategori);
 
+  DataBeranda denganAnggaran(int? nominal) => DataBeranda(
+        transaksi: transaksi,
+        kategori: kategori,
+        anggaranPemasukan: nominal,
+      );
+
   Kategori? cariKategori(int idKategori) {
     for (final item in kategori) {
       if (item.id == idKategori) return item;
@@ -37,7 +48,7 @@ class DataBeranda {
   String namaKategori(int idKategori) =>
       cariKategori(idKategori)?.nama ?? 'Lain-lain';
 
-  int totalPemasukan() => _total(JenisTransaksi.pemasukan);
+  int totalPemasukan() => anggaranPemasukan ?? _total(JenisTransaksi.pemasukan);
 
   int totalPengeluaran() => _total(JenisTransaksi.pengeluaran);
 

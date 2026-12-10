@@ -208,5 +208,26 @@ void main() {
       expect(data.kosong().totalPengeluaran(), 0);
       expect(data.kosong().totalPemasukan(), 0);
     });
+
+    test('nominal periode menjadi pemasukan, bukan hanya transaksi', () {
+      final anggaran = data.denganAnggaran(2500000);
+      expect(anggaran.totalPemasukan(), 2500000);
+      expect(anggaran.totalPengeluaran(), 50000 + 100000 + 200000);
+    });
+
+    test('transaksi pemasukan tidak ditambah dua kali di atas nominal', () {
+      final anggaran = data.denganAnggaran(2500000);
+      expect(anggaran.totalPemasukan(), 2500000);
+    });
+
+    test('anggaran tanpa periode tetap nol', () {
+      final tanpaPeriode = data.denganAnggaran(null);
+      expect(tanpaPeriode.totalPemasukan(), 0);
+      expect(tanpaPeriode.totalPengeluaran(), 350000);
+    });
+
+    test('nominal nol tidak membocorkan total transaksi sebagai pemasukan', () {
+      expect(data.denganAnggaran(0).totalPemasukan(), 0);
+    });
   });
 }
