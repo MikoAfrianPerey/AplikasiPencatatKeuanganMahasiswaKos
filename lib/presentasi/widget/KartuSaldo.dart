@@ -8,6 +8,7 @@ class KartuSaldo extends StatelessWidget {
   final int totalPemasukan;
   final int totalPengeluaran;
   final int sisaHari;
+  final String? labelPeriode;
 
   const KartuSaldo({
     super.key,
@@ -15,6 +16,7 @@ class KartuSaldo extends StatelessWidget {
     required this.totalPemasukan,
     required this.totalPengeluaran,
     required this.sisaHari,
+    this.labelPeriode,
   });
 
   @override
@@ -33,7 +35,9 @@ class KartuSaldo extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Sisa Saldo Bulan Ini',
+              labelPeriode == null
+                  ? 'Sisa Saldo Bulan Ini'
+                  : 'Sisa Saldo — $labelPeriode',
               style: tema.textTheme.titleSmall?.copyWith(
                 color: warna.onSurfaceVariant,
               ),

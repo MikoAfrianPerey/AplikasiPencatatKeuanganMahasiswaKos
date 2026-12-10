@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/model/PeriodeBudget.dart';
 import '../../../data/model/Transaksi.dart';
 import '../../../data/repository/RepositoryKategori.dart';
+import '../../../data/repository/RepositoryPeriodeBudget.dart';
 import '../../../data/repository/RepositoryTransaksi.dart';
 import '../../../inti/routing/RuteAplikasi.dart';
 import '../../../inti/utils/DataBeranda.dart';
@@ -24,6 +26,7 @@ class LayarDashboard extends StatefulWidget {
 
 class _KeadaanLayarDashboard extends State<LayarDashboard> {
   DataBeranda _data = const DataBeranda(transaksi: [], kategori: []);
+  PeriodeBudget? _periode;
   bool _sedangMemuat = true;
 
   @override
@@ -35,14 +38,20 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
   Future<void> _muatData() async {
     final repoTransaksi = context.read<RepositoryTransaksi>();
     final repoKategori = context.read<RepositoryKategori>();
+    final repoPeriode = context.read<RepositoryPeriodeBudget>();
     try {
-      final data = await DataBeranda.muat(
+      final periode = await repoPeriode.ambilPeriodeAktif();
+      final dasar = await DataBeranda.muat(
         transaksi: repoTransaksi,
         kategori: repoKategori,
       );
+      final data = periode == null
+          ? dasar.kosong()
+          : dasar.denganRentang(periode.tanggalMulai, periode.tanggalAkhir);
       if (mounted) {
         setState(() {
           _data = data;
+          _periode = periode;
           _sedangMemuat = false;
         });
       }
@@ -148,6 +157,12 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
                       totalPemasukan: totalPemasukan,
                       totalPengeluaran: totalPengeluaran,
                       sisaHari: sisaHari,
+                      labelPeriode: _periode == null
+                          ? null
+                          : PemformatTanggal.namaBulan(
+                              _periode!.bulanPeriode,
+                              _periode!.tahunPeriode,
+                            ),
                     ),
                     const SizedBox(height: 24),
                     Row(

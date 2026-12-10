@@ -81,4 +81,14 @@ class RepositoryPeriodeBudgetSqlite implements RepositoryPeriodeBudget {
     );
     return hasil.map((m) => BudgetKategori.dariMap(m)).toList();
   }
+
+  @override
+  Future<void> tutupPeriode() async {
+    await _db.perbarui(
+      'periode_budget',
+      {'aktif_sekarang': 0},
+      where: 'aktif_sekarang = ?',
+      whereArgs: [1],
+    );
+  }
 }

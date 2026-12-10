@@ -168,4 +168,45 @@ void main() {
       expect(data.terbaru(5), isEmpty);
     });
   });
+
+  group('rentang periode', () {
+    Transaksi berTanggal(int id, DateTime tanggal, int jumlah) => Transaksi(
+          id: id,
+          idPeriodeBudget: 1,
+          idKategori: 1,
+          jenisTransaksi: JenisTransaksi.pengeluaran,
+          jumlah: jumlah,
+          tanggalTransaksi: tanggal,
+          dibuatPada: tanggal,
+        );
+    final data = DataBeranda(
+      transaksi: [
+        berTanggal(1, DateTime(2026, 9, 30), 50000),
+        berTanggal(2, DateTime(2026, 10, 5), 100000),
+        berTanggal(3, DateTime(2026, 10, 20), 200000),
+      ],
+      kategori: const [],
+    );
+
+    test('total hanya menghitung transaksi dalam rentang', () {
+      final tersaring = data.denganRentang(
+        DateTime(2026, 10, 1),
+        DateTime(2026, 10, 31),
+      );
+      expect(tersaring.totalPengeluaran(), 300000);
+    });
+
+    test('transaksi bulan sebelumnya tidak ikut', () {
+      final tersaring = data.denganRentang(
+        DateTime(2026, 10, 1),
+        DateTime(2026, 10, 31),
+      );
+      expect(tersaring.transaksi.map((t) => t.id), [2, 3]);
+    });
+
+    test('kosong: tanpa periode aktif saldo jadi nol', () {
+      expect(data.kosong().totalPengeluaran(), 0);
+      expect(data.kosong().totalPemasukan(), 0);
+    });
+  });
 }

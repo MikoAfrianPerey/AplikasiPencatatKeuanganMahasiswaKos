@@ -77,6 +77,34 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
     }
   }
 
+  Future<void> _tutupPeriode() async {
+    final konfirmasi = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tutup Periode Anggaran?'),
+        content: const Text(
+          'Periode aktif akan ditutup dan dashboard mulai dari nol. '
+          'Transaksi lama tetap tersimpan di riwayat.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Tutup Periode'),
+          ),
+        ],
+      ),
+    );
+    if (konfirmasi != true || !mounted) return;
+    await context.read<RepositoryPeriodeBudget>().tutupPeriode();
+    if (!mounted) return;
+    setState(() {});
+    UmpanBalik.sukses(context, 'Periode anggaran ditutup');
+  }
+
   Future<void> _izinkanNotifikasi(ProviderPengaturan pengaturan) async {
     final setuju = await DialogPenjelasanIzin.tampilkan(
       context,
@@ -180,6 +208,18 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
               ),
             ),
             _bagianHeader('Batas Kategori', tema),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.event_busy),
+                title: const Text('Tutup Periode Anggaran'),
+                subtitle: const Text(
+                  'Akhiri periode aktif. Saldo dashboard kembali ke nol '
+                  'sampai periode baru dibuat.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _tutupPeriode,
+              ),
+            ),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.edit_calendar),

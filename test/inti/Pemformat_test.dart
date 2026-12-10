@@ -52,6 +52,12 @@ void main() {
     });
   });
 
+  group('PemformatTanggal - namaBulan', () {
+    test('namaBulan memakai locale Indonesia', () {
+      expect(PemformatTanggal.namaBulan(10, 2026), 'Oktober 2026');
+    });
+  });
+
   group('PemetaIkon - dariNama', () {
     test('mengembalikan ikon dikenal', () {
       expect(PemetaIkon.dariNama('restaurant'), Icons.restaurant);

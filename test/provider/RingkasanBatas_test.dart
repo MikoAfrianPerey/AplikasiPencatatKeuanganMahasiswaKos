@@ -61,6 +61,9 @@ class _PeriodeUji implements RepositoryPeriodeBudget {
 
   @override
   Future<List<BudgetKategori>> ambilBatasPeriode(int idPeriode) async => [];
+
+  @override
+  Future<void> tutupPeriode() async {}
 }
 
 void main() {

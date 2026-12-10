@@ -10,6 +10,8 @@ abstract class RepositoryPeriodeBudget {
   Future<PeriodeBudget?> ambilPeriodeAktif();
 
   Future<List<BudgetKategori>> ambilBatasPeriode(int idPeriode);
+
+  Future<void> tutupPeriode();
 }
 
 class RepositoryPeriodeBudgetMock implements RepositoryPeriodeBudget {
@@ -68,5 +70,11 @@ class RepositoryPeriodeBudgetMock implements RepositoryPeriodeBudget {
   Future<List<BudgetKategori>> ambilBatasPeriode(int idPeriode) async {
     await Future.delayed(jeda);
     return _batas.where((batas) => batas.idPeriodeBudget == idPeriode).toList();
+  }
+
+  @override
+  Future<void> tutupPeriode() async {
+    await Future.delayed(jeda);
+    _periodeAktif = null;
   }
 }
