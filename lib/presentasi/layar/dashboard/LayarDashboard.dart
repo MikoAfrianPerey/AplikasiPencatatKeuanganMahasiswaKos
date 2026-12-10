@@ -8,6 +8,7 @@ import '../../../data/repository/RepositoryPeriodeBudget.dart';
 import '../../../data/repository/RepositoryTransaksi.dart';
 import '../../../inti/routing/RuteAplikasi.dart';
 import '../../../inti/utils/DataBeranda.dart';
+import '../../../inti/utils/LogAplikasi.dart';
 import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/PemformatTanggal.dart';
@@ -52,7 +53,9 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
       );
       final data = periode == null
           ? dasar.kosong()
-          : dasar.denganRentang(periode.tanggalMulai, periode.tanggalAkhir);
+          : dasar
+              .denganRentang(periode.tanggalMulai, periode.tanggalAkhir)
+              .denganAnggaran(periode.totalPemasukan);
       if (mounted) {
         setState(() {
           _data = data;
@@ -62,6 +65,7 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
         });
       }
     } catch (error) {
+      LogAplikasi.error('Gagal memuat data beranda', error: error);
       if (mounted) {
         setState(() {
           _sedangMemuat = false;

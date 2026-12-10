@@ -105,22 +105,27 @@ class KartuSaldo extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _InfoRingkas(
-                    judul: 'Pemasukan',
-                    nilai: PemformatMataUang.format(totalPemasukan),
-                    warna: warna.primary,
+                  Expanded(
+                    child: _InfoRingkas(
+                      judul: 'Pemasukan',
+                      nilai: PemformatMataUang.format(totalPemasukan),
+                      warna: warna.primary,
+                    ),
                   ),
-                  _InfoRingkas(
-                    judul: 'Pengeluaran',
-                    nilai: PemformatMataUang.format(totalPengeluaran),
-                    warna: warna.error,
+                  Expanded(
+                    child: _InfoRingkas(
+                      judul: 'Pengeluaran',
+                      nilai: PemformatMataUang.format(totalPengeluaran),
+                      warna: warna.error,
+                    ),
                   ),
-                  _InfoRingkas(
-                    judul: 'Sisa Hari',
-                    nilai: '$sisaHari hari',
-                    warna: warna.primary,
+                  Expanded(
+                    child: _InfoRingkas(
+                      judul: 'Sisa Hari',
+                      nilai: '$sisaHari hari',
+                      warna: warna.primary,
+                    ),
                   ),
                 ],
               ),
