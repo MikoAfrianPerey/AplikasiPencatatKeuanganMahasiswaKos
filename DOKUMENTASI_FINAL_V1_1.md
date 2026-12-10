@@ -17,7 +17,7 @@ diuji lewat test unit murni di `lib/inti/`, sehingga tidak butuh emulator.
 |---|---|---|---|
 | R-01 | Lokasi presisi ~1 m | **Tertutup** | Koordinat dibulatkan 3 desimal (±110 m) — `LayananLokasi.formatKoordinat` |
 | R-02 | Cleartext HTTP global | **Tertutup** | `network_security_config.xml`: cleartext hanya `10.0.2.2`/`localhost`/`127.0.0.1`; debug izinkan semua |
-| R-03 | Izin tanpa penjelasan | **Tertutup** | `DialogPenjelasanIzin` sebelum izin lokasi & notifikasi |
+| R-03 | Izin tanpa penjelasan | **Tertutup** | `DialogPenjelasanIzin` sebelum izin lokasi, izin notifikasi via Pengaturan, dan pemilih jam pengingat. Izin dari onboarding masih langsung (setelah periode disimpan) — dicatat sebagai sisa |
 | R-04 | SHA-256 tanpa salt | **Tertutup** | `SandiHash` PBKDF2-HMAC-SHA256, 100.000 iterasi, salt 16 byte; migrasi otomatis saat login |
 | R-05 | Backup aktif, prefs plaintext | **Sebagian** | `allowBackup=false` + `data_extraction_rules.xml` menutup backup & transfer; enkripsi prefs/SQLite **ditunda** (butuh `sqflite_sqlcipher`, di luar lingkup) |
 | R-06 | APK 54,85 MB di Git | **Tertutup** | `git rm --cached dist`, `.gitignore` abaikan `dist/` dan `*.apk` |
@@ -48,7 +48,10 @@ diuji lewat test unit murni di `lib/inti/`, sehingga tidak butuh emulator.
   periode disimpan; sebelumnya hanya mengubah flag di memori. Ini perbaikan tambahan
   di luar daftar R-01…R-11 yang ditemukan saat mengerjakan Task 6.
 - **Riwayat** punya tombol "Filter Tanggal" dan teks state kosong yang menyebut filter.
-- **Laporan** punya tombol unduh di AppBar untuk menyimpan CSV ke folder Documents.
+- **Laporan** punya tombol unduh di AppBar untuk menyimpan CSV ke folder
+  dokumen eksternal aplikasi (mundur ke folder dokumen aplikasi bila tidak ada).
+- **Dashboard menampilkan state error** (bukan saldo palsu nol) saat backend tidak
+  terjangkau, dan memuat ulang otomatis setelah kembali dari Pengaturan.
 
 ## 5. Hasil verifikasi
 
@@ -57,8 +60,8 @@ Dijalankan pada `2026-12-10`, Dart/Flutter sesuai CI (Flutter 3.24.0):
 | Perintah | Hasil |
 |---|---|
 | `dart format lib test` | 97 file, 7 diformat |
-| `flutter analyze` | 133 issue, **0 error, 0 warning** — seluruhnya `info` pre-existing (`file_names`, `avoid_relative_lib_imports`, `withOpacity` deprecated, `prefer_const`) |
-| `flutter test` | **+247 All tests passed** (baseline v1.0_dev: +200) |
+| `flutter analyze` | 141 issue, **0 error, 0 warning** — seluruhnya `info` pre-existing (`file_names`, `avoid_relative_lib_imports`, `withOpacity` deprecated, `prefer_const`) |
+| `flutter test` | **+255 All tests passed** (baseline v1.0_dev: +200) |
 
 ## 6. Langkah merge
 

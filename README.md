@@ -65,7 +65,7 @@ Di terminal kedua:
 
 ```bash
 flutter pub get
-flutter test          # 247 test (termasuk API, UI, persistence, auth, lokasi)
+flutter test          # 255 test (termasuk API, UI, persistence, auth, lokasi)
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 
