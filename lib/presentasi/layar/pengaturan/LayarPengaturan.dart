@@ -105,6 +105,24 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
     UmpanBalik.sukses(context, 'Periode anggaran ditutup');
   }
 
+  Future<void> _pilihJam(ProviderPengaturan pengaturan) async {
+    final dipilih = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: pengaturan.jamPengingat,
+        minute: pengaturan.menitPengingat,
+      ),
+      helpText: 'Pilih waktu pengingat',
+    );
+    if (dipilih == null || !mounted) return;
+    await pengaturan.setJamPengingat(dipilih.hour, dipilih.minute);
+    if (!mounted) return;
+    UmpanBalik.sukses(
+      context,
+      'Pengingat diatur ke ${pengaturan.labelPengingat}',
+    );
+  }
+
   Future<void> _izinkanNotifikasi(ProviderPengaturan pengaturan) async {
     final setuju = await DialogPenjelasanIzin.tampilkan(
       context,
@@ -318,11 +336,20 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
                     ),
                     trailing: Text('${pengaturan.ambangNotifikasi.toInt()}%'),
                   ),
+                  ListTile(
+                    leading: const Icon(Icons.schedule),
+                    title: const Text('Waktu Pengingat Harian'),
+                    subtitle: Text(pengaturan.labelPengingat),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _pilihJam(pengaturan),
+                  ),
                   SwitchListTile(
                     secondary: const Icon(Icons.alarm),
                     title: const Text('Pengingat Harian'),
-                    subtitle:
-                        const Text('Pengingat catat transaksi pukul 21:00'),
+                    subtitle: Text(
+                      'Pengingat catat transaksi pukul '
+                      '${pengaturan.labelPengingat}',
+                    ),
                     value: pengaturan.pengingatHarian,
                     onChanged: pengaturan.sedangMengaturNotifikasi
                         ? null

@@ -13,6 +13,8 @@ class ProviderPengaturan extends ChangeNotifier {
   bool _simulasiError = false;
   bool _izinNotifikasi = false;
   bool _sedangMengaturNotifikasi = false;
+  int _jamPengingat = 21;
+  int _menitPengingat = 0;
 
   ProviderPengaturan(
     this._repositoryKategori,
@@ -25,6 +27,29 @@ class ProviderPengaturan extends ChangeNotifier {
   bool get simulasiError => _simulasiError;
   bool get izinNotifikasi => _izinNotifikasi;
   bool get sedangMengaturNotifikasi => _sedangMengaturNotifikasi;
+  int get jamPengingat => _jamPengingat;
+  int get menitPengingat => _menitPengingat;
+
+  String get labelPengingat =>
+      '${_jamPengingat.toString().padLeft(2, '0')}:'
+      '${_menitPengingat.toString().padLeft(2, '0')}';
+
+  Future<bool> setJamPengingat(int jam, int menit) async {
+    _jamPengingat = jam;
+    _menitPengingat = menit;
+    if (!_izinNotifikasi) {
+      _izinNotifikasi = await _notifikasi.mintaIzin();
+    }
+    if (_izinNotifikasi && _pengingatHarian) {
+      await _notifikasi.jadwalkanPengingatHarian(
+        aktif: true,
+        jam: jam,
+        menit: menit,
+      );
+    }
+    notifyListeners();
+    return _izinNotifikasi;
+  }
 
   Future<void> periksaIzinNotifikasi() async {
     _izinNotifikasi = await _notifikasi.inisialisasi();
@@ -49,7 +74,11 @@ class ProviderPengaturan extends ChangeNotifier {
       _izinNotifikasi = await _notifikasi.mintaIzin();
     }
     if (_izinNotifikasi) {
-      await _notifikasi.jadwalkanPengingatHarian(aktif: nilai);
+      await _notifikasi.jadwalkanPengingatHarian(
+        aktif: nilai,
+        jam: _jamPengingat,
+        menit: _menitPengingat,
+      );
       _pengingatHarian = nilai;
     }
     _sedangMengaturNotifikasi = false;

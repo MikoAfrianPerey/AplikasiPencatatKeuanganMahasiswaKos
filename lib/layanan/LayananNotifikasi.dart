@@ -2,6 +2,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../inti/utils/JadwalPengingat.dart';
+
 class LayananNotifikasi {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -40,7 +42,11 @@ class LayananNotifikasi {
         ),
       );
 
-  Future<void> jadwalkanPengingatHarian({required bool aktif}) async {
+  Future<void> jadwalkanPengingatHarian({
+    required bool aktif,
+    int jam = 21,
+    int menit = 0,
+  }) async {
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.cancel(_idPengingatHarian);
@@ -49,7 +55,7 @@ class LayananNotifikasi {
       _idPengingatHarian,
       'Catat pengeluaran hari ini',
       'Luangkan waktu sebentar untuk mencatat transaksi DompetKos.',
-      _jadwalBerikutnya(21, 0),
+      _keZonaLokal(JadwalPengingat.berikutnya(DateTime.now(), jam, menit)),
       _detail,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       uiLocalNotificationDateInterpretation:
@@ -67,19 +73,12 @@ class LayananNotifikasi {
     );
   }
 
-  tz.TZDateTime _jadwalBerikutnya(int jam, int menit) {
-    final sekarang = tz.TZDateTime.now(tz.local);
-    var jadwal = tz.TZDateTime(
-      tz.local,
-      sekarang.year,
-      sekarang.month,
-      sekarang.day,
-      jam,
-      menit,
-    );
-    if (!jadwal.isAfter(sekarang)) {
-      jadwal = jadwal.add(const Duration(days: 1));
-    }
-    return jadwal;
-  }
+  tz.TZDateTime _keZonaLokal(DateTime waktu) => tz.TZDateTime(
+        tz.local,
+        waktu.year,
+        waktu.month,
+        waktu.day,
+        waktu.hour,
+        waktu.minute,
+      );
 }
