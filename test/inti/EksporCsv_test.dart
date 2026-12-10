@@ -30,7 +30,8 @@ void main() {
 
   test('header selalu ada walau data kosong', () {
     final csv = EksporCsv.bangun(const [], namaKategori: _nama);
-    expect(csv.split('\n').first, 'Tanggal,Jenis,Kategori,Jumlah,Catatan,Lokasi');
+    expect(
+        csv.split('\n').first, 'Tanggal,Jenis,Kategori,Jumlah,Catatan,Lokasi');
     expect(csv.trim().split('\n'), hasLength(1));
   });
 

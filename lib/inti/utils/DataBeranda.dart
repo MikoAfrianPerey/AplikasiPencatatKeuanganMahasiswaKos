@@ -20,7 +20,8 @@ class DataBeranda {
   }
 
   DataBeranda denganRentang(DateTime mulai, DateTime akhir) => DataBeranda(
-        transaksi: FilterTransaksi.rentang(transaksi, mulai: mulai, akhir: akhir),
+        transaksi:
+            FilterTransaksi.rentang(transaksi, mulai: mulai, akhir: akhir),
         kategori: kategori,
       );
 

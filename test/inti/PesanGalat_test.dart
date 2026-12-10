@@ -14,7 +14,8 @@ void main() {
 
   test('HttpException tidak membocorkan uri', () {
     final pesan = PesanGalat.ramah(
-      HttpException('gagal', uri: Uri.parse('http://10.0.2.2:8080/transaksi?id=3')),
+      HttpException('gagal',
+          uri: Uri.parse('http://10.0.2.2:8080/transaksi?id=3')),
     );
     expect(pesan, isNot(contains('10.0.2.2')));
   });

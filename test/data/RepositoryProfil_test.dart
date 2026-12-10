@@ -26,7 +26,8 @@ void main() {
   });
 
   test('ubahSandi menolak sandi lama salah tanpa menulis ulang', () async {
-    SharedPreferences.setMockInitialValues({'auth_sandi': '', 'auth_masuk': true});
+    SharedPreferences.setMockInitialValues(
+        {'auth_sandi': '', 'auth_masuk': true});
 
     expect(
       () => RepositoryProfilLokal().ubahSandi(

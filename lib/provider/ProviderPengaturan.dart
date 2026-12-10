@@ -30,8 +30,7 @@ class ProviderPengaturan extends ChangeNotifier {
   int get jamPengingat => _jamPengingat;
   int get menitPengingat => _menitPengingat;
 
-  String get labelPengingat =>
-      '${_jamPengingat.toString().padLeft(2, '0')}:'
+  String get labelPengingat => '${_jamPengingat.toString().padLeft(2, '0')}:'
       '${_menitPengingat.toString().padLeft(2, '0')}';
 
   Future<bool> setJamPengingat(int jam, int menit) async {

@@ -14,7 +14,9 @@ class EksporCsv {
     for (final t in daftar) {
       baris.add([
         PemformatTanggal.formatPendek(t.tanggalTransaksi),
-        t.jenisTransaksi == JenisTransaksi.pemasukan ? 'PEMASUKAN' : 'PENGELUARAN',
+        t.jenisTransaksi == JenisTransaksi.pemasukan
+            ? 'PEMASUKAN'
+            : 'PENGELUARAN',
         _sel(namaKategori(t.idKategori)),
         '${t.jumlah}',
         _sel(t.catatan),
