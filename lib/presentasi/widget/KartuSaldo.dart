@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../inti/konstanta/Warna.dart';
 import '../../inti/konstanta/WarnaBatas.dart';
 import '../../inti/utils/BatasAmanHarian.dart';
 import '../../inti/utils/PemformatMataUang.dart';
@@ -168,7 +169,7 @@ class _Lencana extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: warna.primary.withValues(alpha: 0.12),
+          color: warna.primary.lembut(0.12),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
