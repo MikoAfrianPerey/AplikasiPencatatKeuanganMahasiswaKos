@@ -62,4 +62,45 @@ void main() {
       isEmpty,
     );
   });
+
+  group('cari', () {
+    final berCatatan = [
+      _c(1, 'Makan siang di kantin'),
+      _c(2, 'Bensin motor'),
+      _c(3, 'MAKAN malam'),
+      _c(4, ''),
+    ];
+
+    test('kata kunci kosong mengembalikan semua', () {
+      expect(FilterTransaksi.cari(berCatatan, ''), hasLength(4));
+      expect(FilterTransaksi.cari(berCatatan, '   '), hasLength(4));
+    });
+
+    test('mencocokkan catatan tanpa peduli huruf besar', () {
+      expect(
+        FilterTransaksi.cari(berCatatan, 'makan').map((t) => t.id),
+        [1, 3],
+      );
+    });
+
+    test('spasi di ujung kata kunci diabaikan', () {
+      expect(
+          FilterTransaksi.cari(berCatatan, '  bensin  ').map((t) => t.id), [2]);
+    });
+
+    test('tidak ada yang cocok menghasilkan daftar kosong', () {
+      expect(FilterTransaksi.cari(berCatatan, 'kopi'), isEmpty);
+    });
+  });
 }
+
+Transaksi _c(int id, String catatan) => Transaksi(
+      id: id,
+      idPeriodeBudget: 1,
+      idKategori: 1,
+      jenisTransaksi: JenisTransaksi.pengeluaran,
+      jumlah: 1000,
+      catatan: catatan,
+      tanggalTransaksi: DateTime(2026, 10, 1),
+      dibuatPada: DateTime(2026, 10, 1),
+    );

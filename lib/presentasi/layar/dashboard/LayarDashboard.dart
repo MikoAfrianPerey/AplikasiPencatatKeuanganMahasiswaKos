@@ -14,6 +14,7 @@ import '../../../inti/utils/PemformatTanggal.dart';
 import '../../../inti/utils/PesanGalat.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
+import '../shell/LayarShell.dart';
 import '../../widget/KartuSaldo.dart';
 import '../../widget/StateKosong.dart';
 import '../../widget/TampilanStatus.dart';
@@ -35,6 +36,14 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
   void initState() {
     super.initState();
     _muatData();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _muatData();
+    });
   }
 
   Future<void> _muatData() async {
@@ -68,18 +77,8 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
     }
   }
 
-  void _bukaLaporan(BuildContext context) {
-    Navigator.pushNamed(context, RuteAplikasi.laporan);
-  }
-
   void _bukaPengaturan(BuildContext context) {
     Navigator.pushNamed(context, RuteAplikasi.pengaturan).then((_) {
-      if (mounted) _muatData();
-    });
-  }
-
-  void _bukaRiwayat(BuildContext context) {
-    Navigator.pushNamed(context, RuteAplikasi.riwayatTransaksi).then((_) {
       if (mounted) _muatData();
     });
   }
@@ -89,6 +88,11 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
     final pesan = await navigator.pushNamed(RuteAplikasi.tambahTransaksi);
     await _muatData();
     if (pesan is String && mounted) UmpanBalik.sukses(context, pesan);
+  }
+
+  Future<void> _buatPeriodeBaru() async {
+    await Navigator.pushNamed(context, RuteAplikasi.onboarding);
+    if (mounted) _muatData();
   }
 
   Widget _itemTransaksi(Transaksi t, ThemeData tema) {
@@ -136,115 +140,114 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
 
     final terbaru = _data.terbaru(5);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('DompetKos'),
-        centerTitle: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            tooltip: 'Laporan',
-            onPressed: () => _bukaLaporan(context),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: 'Pengaturan',
-            onPressed: () => _bukaPengaturan(context),
-          ),
-        ],
-      ),
-      body: _sedangMemuat
-          ? const IndikatorMemuat(pesan: 'Memuat data transaksi...')
-          : _error != null
-              ? TampilanStatus(
-                  sedangMemuat: false,
-                  pesanMemuat: '',
-                  error: _error,
-                  judulError: 'Gagal memuat data',
-                  ikonError: Icons.wifi_off,
-                  saatCobaLagi: _muatData,
-                  child: const SizedBox.shrink(),
-                )
-              : RefreshIndicator(
-              onRefresh: _muatData,
-              child: TataLetak.pusatkan(
-                context,
-                ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    KartuSaldo(
-                      sisaSaldo: sisaSaldo,
-                      totalPemasukan: totalPemasukan,
-                      totalPengeluaran: totalPengeluaran,
-                      sisaHari: sisaHari,
-                      labelPeriode: _periode == null
-                          ? null
-                          : PemformatTanggal.namaBulan(
-                              _periode!.bulanPeriode,
-                              _periode!.tahunPeriode,
-                            ),
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Transaksi Terbaru',
-                          style: tema.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        if (_data.transaksi.isNotEmpty)
-                          TextButton.icon(
-                            onPressed: () => _bukaRiwayat(context),
-                            icon: const Icon(Icons.list_alt),
-                            label: const Text('Lihat Semua'),
-                          ),
-                      ],
-                    ),
-                    if (terbaru.isEmpty)
-                      const Card(
-                        child: Padding(
-                          padding: EdgeInsets.all(32),
-                          child: StateKosong(
-                            ikon: Icons.receipt_long,
-                            judul: 'Belum Ada Transaksi',
-                            pesan:
-                                'Tekan tombol + untuk menambah transaksi pertamamu.',
-                          ),
-                        ),
-                      )
-                    else if (TataLetak.lebar(context))
-                      Wrap(
-                        spacing: 16,
-                        runSpacing: 16,
-                        children: terbaru
-                            .map((t) => SizedBox(
-                                  width:
-                                      (TataLetak.lebarKonten(context) - 48) / 2,
-                                  child: Card(
-                                    child: _itemTransaksi(t, tema),
-                                  ),
-                                ))
-                            .toList(),
-                      )
-                    else
-                      Card(
-                        child: Column(
-                          children: terbaru
-                              .map((t) => _itemTransaksi(t, tema))
-                              .toList(),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+    return ScaffoldNavigasi(
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('DompetKos'),
+          centerTitle: false,
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.settings),
+              tooltip: 'Pengaturan',
+              onPressed: () => _bukaPengaturan(context),
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Transaksi'),
-        tooltip: 'Tambah transaksi baru',
-        onPressed: _tambahTransaksi,
+          ],
+        ),
+        body: _sedangMemuat
+            ? const IndikatorMemuat(pesan: 'Memuat data transaksi...')
+            : _error != null
+                ? TampilanStatus(
+                    sedangMemuat: false,
+                    pesanMemuat: '',
+                    error: _error,
+                    judulError: 'Gagal memuat data',
+                    ikonError: Icons.wifi_off,
+                    saatCobaLagi: _muatData,
+                    child: const SizedBox.shrink(),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _muatData,
+                    child: TataLetak.pusatkan(
+                      context,
+                      ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          KartuSaldo(
+                            sisaSaldo: sisaSaldo,
+                            totalPemasukan: totalPemasukan,
+                            totalPengeluaran: totalPengeluaran,
+                            sisaHari: sisaHari,
+                            labelPeriode: _periode == null
+                                ? null
+                                : PemformatTanggal.namaBulan(
+                                    _periode!.bulanPeriode,
+                                    _periode!.tahunPeriode,
+                                  ),
+                            tanggalAkhirPeriode: _periode == null
+                                ? null
+                                : PemformatTanggal.formatPendek(
+                                    _periode!.tanggalAkhir,
+                                  ),
+                            saatBuatPeriode:
+                                _periode == null ? _buatPeriodeBaru : null,
+                          ),
+                          const SizedBox(height: 24),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Transaksi Terbaru',
+                                style: tema.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (terbaru.isEmpty)
+                            const Card(
+                              child: Padding(
+                                padding: EdgeInsets.all(32),
+                                child: StateKosong(
+                                  ikon: Icons.receipt_long,
+                                  judul: 'Belum Ada Transaksi',
+                                  pesan:
+                                      'Tekan tombol + untuk menambah transaksi pertamamu.',
+                                ),
+                              ),
+                            )
+                          else if (TataLetak.lebar(context))
+                            Wrap(
+                              spacing: 16,
+                              runSpacing: 16,
+                              children: terbaru
+                                  .map((t) => SizedBox(
+                                        width: (TataLetak.lebarKonten(context) -
+                                                48) /
+                                            2,
+                                        child: Card(
+                                          child: _itemTransaksi(t, tema),
+                                        ),
+                                      ))
+                                  .toList(),
+                            )
+                          else
+                            Card(
+                              child: Column(
+                                children: terbaru
+                                    .map((t) => _itemTransaksi(t, tema))
+                                    .toList(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+        floatingActionButton: FloatingActionButton.extended(
+          icon: const Icon(Icons.add),
+          label: const Text('Tambah Transaksi'),
+          tooltip: 'Tambah transaksi baru',
+          onPressed: _tambahTransaksi,
+        ),
       ),
     );
   }

@@ -24,4 +24,12 @@ class FilterTransaksi {
       return true;
     }).toList();
   }
+
+  static List<Transaksi> cari(List<Transaksi> daftar, String kataKunci) {
+    final kunci = kataKunci.trim().toLowerCase();
+    if (kunci.isEmpty) return List.unmodifiable(daftar);
+    return daftar
+        .where((t) => t.catatan.toLowerCase().contains(kunci))
+        .toList();
+  }
 }

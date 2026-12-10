@@ -37,8 +37,7 @@ void main() {
     expect(kedua.labelPengingat, '19:30');
   });
 
-  test('jam pengingat tetap tersimpan walau izin notifikasi ditolak',
-      () async {
+  test('jam pengingat tetap tersimpan walau izin notifikasi ditolak', () async {
     SharedPreferences.setMockInitialValues({});
 
     final provider = buat();
