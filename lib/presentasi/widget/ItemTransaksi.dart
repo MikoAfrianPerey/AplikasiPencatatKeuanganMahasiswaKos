@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../inti/konstanta/Warna.dart';
+
 class ItemTransaksi extends StatelessWidget {
   final IconData ikon;
   final Color warnaIkon;
@@ -32,7 +34,7 @@ class ItemTransaksi extends StatelessWidget {
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           leading: CircleAvatar(
-            backgroundColor: warnaIkon.withValues(alpha: 0.15),
+            backgroundColor: warnaIkon.lembut(0.15),
             child: Icon(ikon, color: warnaIkon),
           ),
           title: Text(

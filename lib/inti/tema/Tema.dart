@@ -19,14 +19,6 @@ class Tema {
       useMaterial3: true,
       colorScheme: skema,
       scaffoldBackgroundColor: permukaan,
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: skema.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 4),
-      ),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 3,
         backgroundColor: skema.surfaceContainerLowest,

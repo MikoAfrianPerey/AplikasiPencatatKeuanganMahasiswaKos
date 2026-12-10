@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../inti/konstanta/Warna.dart';
+
 class StateKosong extends StatelessWidget {
   final IconData ikon;
   final String judul;
@@ -28,7 +30,7 @@ class StateKosong extends StatelessWidget {
               Icon(
                 ikon,
                 size: 80,
-                color: tema.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                color: tema.colorScheme.onSurfaceVariant.lembut(0.4),
               ),
               const SizedBox(height: 16),
               Text(
