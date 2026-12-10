@@ -7,6 +7,7 @@ import '../../../data/repository/RepositoryTransaksi.dart';
 import '../../../inti/routing/RuteAplikasi.dart';
 import '../../../inti/state/StatusData.dart';
 import '../../../inti/utils/DataBeranda.dart';
+import '../../../inti/utils/FilterTransaksi.dart';
 import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/PemformatTanggal.dart';
@@ -24,6 +25,7 @@ class LayarRiwayatTransaksi extends StatefulWidget {
 class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
   DataBeranda _data = const DataBeranda(transaksi: [], kategori: []);
   String _filterKategori = 'Semua';
+  DateTimeRange? _rentang;
   bool _sedangMemuat = true;
   String? _error;
 
@@ -73,10 +75,16 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
   }
 
   List<Transaksi> get _transaksiDifilter {
-    if (_filterKategori == 'Semua') return _data.transaksi;
-    return _data.transaksi
-        .where((t) => _data.namaKategori(t.idKategori) == _filterKategori)
-        .toList();
+    final perKategori = _filterKategori == 'Semua'
+        ? _data.transaksi
+        : _data.transaksi
+            .where((t) => _data.namaKategori(t.idKategori) == _filterKategori)
+            .toList();
+    return FilterTransaksi.rentang(
+      perKategori,
+      mulai: _rentang?.start,
+      akhir: _rentang?.end,
+    );
   }
 
   Map<String, List<Transaksi>> get _transaksiDikelompokkan {
@@ -86,6 +94,17 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
       hasil.putIfAbsent(tanggal, () => []).add(item);
     }
     return hasil;
+  }
+
+  Future<void> _pilihRentang() async {
+    final hasil = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      helpText: 'Pilih rentang tanggal',
+      saveText: 'Terapkan',
+    );
+    if (hasil != null) setState(() => _rentang = hasil);
   }
 
   Future<void> _editTransaksi(Transaksi transaksi) async {
@@ -186,13 +205,35 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
                 },
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  TextButton.icon(
+                    icon: const Icon(Icons.date_range),
+                    label: Text(
+                      _rentang == null
+                          ? 'Filter Tanggal'
+                          : '${PemformatTanggal.formatPendek(_rentang!.start)} - '
+                              '${PemformatTanggal.formatPendek(_rentang!.end)}',
+                    ),
+                    onPressed: _pilihRentang,
+                  ),
+                  if (_rentang != null)
+                    TextButton(
+                      onPressed: () => setState(() => _rentang = null),
+                      child: const Text('Hapus'),
+                    ),
+                ],
+              ),
+            ),
             Expanded(
               child: kelompok.isEmpty
                   ? const StateKosong(
                       ikon: Icons.receipt_long,
                       judul: 'Belum Ada Transaksi',
-                      pesan: 'Transaksi pada kategori ini belum ada. '
-                          'Coba pilih kategori lain atau tambah transaksi baru.',
+                      pesan: 'Transaksi pada filter ini belum ada. '
+                          'Coba ubah kategori atau rentang tanggal.',
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
