@@ -80,6 +80,16 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
     }
   }
 
+  Future<void> _aturPeriode() async {
+    final tersimpan =
+        await Navigator.pushNamed(context, RuteAplikasi.onboarding);
+    if (!mounted) return;
+    if (tersimpan == true) {
+      setState(() {});
+      UmpanBalik.sukses(context, 'Periode anggaran diperbarui');
+    }
+  }
+
   Future<void> _tutupPeriode() async {
     final konfirmasi = await showDialog<bool>(
       context: context,
@@ -266,8 +276,7 @@ class _KeadaanLayarPengaturan extends State<LayarPengaturan> {
                   subtitle:
                       const Text('Ubah total pemasukan dan batas kategori'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () =>
-                      Navigator.pushNamed(context, RuteAplikasi.onboarding),
+                  onTap: _aturPeriode,
                 ),
               ),
               Card(

@@ -11,6 +11,7 @@ import '../../../inti/utils/DataBeranda.dart';
 import '../../../inti/utils/PemetaIkon.dart';
 import '../../../inti/utils/PemformatMataUang.dart';
 import '../../../inti/utils/PemformatTanggal.dart';
+import '../../../inti/utils/SisaHari.dart';
 import '../../../inti/utils/PesanGalat.dart';
 import '../../../inti/utils/TataLetak.dart';
 import '../../../inti/utils/UmpanBalik.dart';
@@ -38,15 +39,8 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
     _muatData();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _muatData();
-    });
-  }
-
   Future<void> _muatData() async {
+    if (!mounted) return;
     final repoTransaksi = context.read<RepositoryTransaksi>();
     final repoKategori = context.read<RepositoryKategori>();
     final repoPeriode = context.read<RepositoryPeriodeBudget>();
@@ -91,8 +85,14 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
   }
 
   Future<void> _buatPeriodeBaru() async {
-    await Navigator.pushNamed(context, RuteAplikasi.onboarding);
-    if (mounted) _muatData();
+    final navigator = Navigator.of(context);
+    final tersimpan = await navigator.pushNamed(RuteAplikasi.onboarding);
+    if (!mounted) return;
+    await _muatData();
+    if (!mounted) return;
+    if (tersimpan == true) {
+      UmpanBalik.sukses(context, 'Periode anggaran dibuat');
+    }
   }
 
   Widget _itemTransaksi(Transaksi t, ThemeData tema) {
@@ -135,8 +135,7 @@ class _KeadaanLayarDashboard extends State<LayarDashboard> {
     final sisaSaldo = totalPemasukan - totalPengeluaran;
 
     final sekarang = DateTime.now();
-    final akhirBulan = DateTime(sekarang.year, sekarang.month + 1, 0);
-    final sisaHari = akhirBulan.difference(sekarang).inDays;
+    final sisaHari = SisaHari.hitung(sekarang);
 
     final terbaru = _data.terbaru(5);
 

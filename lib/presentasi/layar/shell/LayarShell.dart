@@ -17,12 +17,12 @@ class _KeadaanLayarShell extends State<LayarShell> {
     RuteAplikasi.pengaturan,
   ];
 
-  String _aktif = RuteAplikasi.dashboard;
+  String get _aktif =>
+      ModalRoute.of(context)?.settings.name ?? RuteAplikasi.dashboard;
 
   Future<void> _pilih(int indeks) async {
     final tujuan = _rute[indeks];
     if (tujuan == _aktif) return;
-    setState(() => _aktif = tujuan);
     await Navigator.pushReplacementNamed(context, tujuan);
   }
 
@@ -69,9 +69,10 @@ class ScaffoldNavigasi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ruteTeratas = ModalRoute.of(context)?.canPop != true;
     return Scaffold(
       body: child,
-      bottomNavigationBar: const LayarShell(),
+      bottomNavigationBar: ruteTeratas ? const LayarShell() : null,
     );
   }
 }

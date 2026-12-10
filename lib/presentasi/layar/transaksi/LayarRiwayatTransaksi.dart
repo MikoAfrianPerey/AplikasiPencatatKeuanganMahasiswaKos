@@ -44,10 +44,10 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
     _muatData();
   }
 
-  Future<void> _muatData() async {
+  Future<void> _muatData({bool diam = false}) async {
     if (mounted) {
       setState(() {
-        _sedangMemuat = true;
+        _sedangMemuat = !diam;
         _error = null;
       });
     }
@@ -123,7 +123,7 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
       RuteAplikasi.editTransaksi,
       arguments: transaksi,
     );
-    await _muatData();
+    await _muatData(diam: true);
     if (pesan is String && mounted) UmpanBalik.sukses(context, pesan);
   }
 
@@ -133,7 +133,7 @@ class _KeadaanLayarRiwayatTransaksi extends State<LayarRiwayatTransaksi> {
     final repoTransaksi = context.read<RepositoryTransaksi>();
     try {
       await repoTransaksi.hapus(transaksi.id);
-      await _muatData();
+      await _muatData(diam: true);
       if (mounted) UmpanBalik.sukses(context, 'Transaksi berhasil dihapus');
     } on Exception {
       if (mounted) {

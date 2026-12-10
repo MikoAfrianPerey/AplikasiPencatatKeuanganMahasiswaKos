@@ -53,17 +53,28 @@ diuji lewat test unit murni di `lib/inti/`, sehingga tidak butuh emulator.
 - **Dashboard menampilkan state error** (bukan saldo palsu nol) saat backend tidak
   terjangkau, dan memuat ulang otomatis setelah kembali dari Pengaturan.
 
-## 5. Hasil verifikasi
+## 5. Pemolesan UI/UX akhir
 
-Dijalankan pada `2026-12-10`, Dart/Flutter sesuai CI (Flutter 3.24.0):
+| Area | Perubahan | Berkas |
+|---|---|---|
+| Tema | Permukaan `#F8FAFC` (terang) / `#0F172A` (gelap), kartu radius 20 tanpa bayangan, aksen teal/emerald, angka tabular pada semua gaya teks | `lib/inti/tema/Tema.dart` |
+| Kartu saldo | Gradien halus, lencana **Batas aman harian** (`sisaSaldo ~/ sisaHari`), tanggal berakhir periode, tombol **Buat Periode Baru** saat periode ditutup | `lib/presentasi/widget/KartuSaldo.dart`, `lib/inti/utils/BatasAmanHarian.dart` |
+| Navigasi | `NavigationBar` 4 tab (Beranda/Riwayat/Laporan/Pengaturan); otomatis disembunyikan pada layar yang dibuka lewat `pushNamed` agar tidak tampil ganda | `lib/presentasi/layar/shell/LayarShell.dart` |
+| Micro-interactions | Getar ringan pada keypad, animasi progress kategori dan kartu saldo, fade+slide pada tab laporan | `KeypadAngka.dart`, `ItemKategori.dart`, `LayarLaporan.dart` |
+| Pencarian riwayat | Kotak cari catatan yang bekerja bersama filter kategori dan rentang tanggal | `lib/inti/utils/FilterTransaksi.dart` (`cari`), `LayarRiwayatTransaksi.dart` |
+| Perbaikan navigasi | Onboarding yang dibuka dari Pengaturan/Dashboard kembali ke layar asal (dulu mengganti seluruh stack); Pengaturan memuat ulang batas setelah periode diperbarui | `LayarOnboarding.dart`, `LayarPengaturan.dart`, `LayarDashboard.dart` |
+
+## 6. Hasil verifikasi
+
+Dijalankan pada `2026-12-11`, Dart/Flutter sesuai CI (Flutter 3.24.0):
 
 | Perintah | Hasil |
 |---|---|
-| `dart format lib test` | 97 file, 7 diformat |
-| `flutter analyze` | 141 issue, **0 error, 0 warning** — seluruhnya `info` pre-existing (`file_names`, `avoid_relative_lib_imports`, `withOpacity` deprecated, `prefer_const`) |
-| `flutter test` | **+255 All tests passed** (baseline v1.0_dev: +200) |
+| `dart format lib test` | 107 file, 0 berubah |
+| `flutter analyze` | 143 issue, **0 error, 0 warning** — seluruhnya `info` pre-existing (`file_names`, `avoid_relative_lib_imports`, `withOpacity` deprecated, `prefer_const`) |
+| `flutter test` | **+275 All tests passed** (baseline v1.0_dev: +200) |
 
-## 6. Langkah merge
+## 7. Langkah merge
 
 ```bash
 git checkout v1.1

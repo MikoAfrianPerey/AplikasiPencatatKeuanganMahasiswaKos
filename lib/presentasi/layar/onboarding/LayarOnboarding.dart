@@ -46,7 +46,12 @@ class _KeadaanLayarOnboarding extends State<LayarOnboarding> {
         await context.read<LayananNotifikasi>().mintaIzin();
         if (!mounted) return;
       }
-      Navigator.pushReplacementNamed(context, RuteAplikasi.dashboard);
+      final navigator = Navigator.of(context);
+      if (navigator.canPop()) {
+        navigator.pop(true);
+      } else {
+        navigator.pushReplacementNamed(RuteAplikasi.dashboard);
+      }
     } else if (status.adalahError) {
       UmpanBalik.galat(context, status.pesan ?? 'Gagal menyimpan periode');
     }

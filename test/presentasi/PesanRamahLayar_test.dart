@@ -5,16 +5,12 @@ import 'package:dompet_kos/data/model/Transaksi.dart';
 import 'package:dompet_kos/data/repository/RepositoryKategori.dart';
 import 'package:dompet_kos/data/repository/RepositoryPeriodeBudget.dart';
 import 'package:dompet_kos/data/repository/RepositoryTransaksi.dart';
-import 'package:dompet_kos/inti/utils/PesanGalat.dart';
-import 'package:dompet_kos/layanan/LayananNotifikasi.dart';
 import 'package:dompet_kos/presentasi/layar/dashboard/LayarDashboard.dart';
 import 'package:dompet_kos/presentasi/layar/laporan/LayarLaporan.dart';
 import 'package:dompet_kos/presentasi/layar/transaksi/LayarRiwayatTransaksi.dart';
-import 'package:dompet_kos/provider/ProviderPengaturan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 const _galat = SocketException('Failed host lookup: 10.0.2.2');
 

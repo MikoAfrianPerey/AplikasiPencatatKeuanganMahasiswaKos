@@ -22,4 +22,8 @@ void main() {
   test('null saat sisa hari negatif', () {
     expect(BatasAmanHarian.hitung(50000, -1), isNull);
   });
+
+  test('null saat hasil pembulatan nol, bukan lencana Rp 0', () {
+    expect(BatasAmanHarian.hitung(5, 10), isNull);
+  });
 }

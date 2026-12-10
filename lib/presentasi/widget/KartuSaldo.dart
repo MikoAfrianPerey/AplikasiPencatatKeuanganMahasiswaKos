@@ -33,117 +33,113 @@ class KartuSaldo extends StatelessWidget {
     double persenTerpakai =
         totalPemasukan == 0 ? 0 : (totalPengeluaran / totalPemasukan) * 100;
 
-    return Semantics(
-      container: true,
-      label: 'Saldo ${PemformatMataUang.format(sisaSaldo)}',
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                warna.primaryContainer,
-                warna.surfaceContainerLowest,
-              ],
-            ),
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              warna.primaryContainer,
+              warna.surfaceContainerLowest,
+            ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        labelPeriode == null
-                            ? 'Sisa Saldo Bulan Ini'
-                            : 'Sisa Saldo — $labelPeriode',
-                        style: tema.textTheme.titleSmall?.copyWith(
-                          color: warna.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    if (batasHarian != null)
-                      _Lencana(
-                        ikon: Icons.shield_moon_outlined,
-                        label: 'Batas aman harian',
-                        nilai: PemformatMataUang.format(batasHarian),
-                        warna: warna,
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    PemformatMataUang.format(sisaSaldo),
-                    style: tema.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: warna.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: persenTerpakai),
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, nilai, _) => Semantics(
-                      label:
-                          'Pemakaian anggaran ${nilai.toStringAsFixed(0)} persen',
-                      child: LinearProgressIndicator(
-                        value: (nilai / 100).clamp(0.0, 1.0),
-                        minHeight: 10,
-                        backgroundColor: warna.surfaceContainerHighest,
-                        color: WarnaBatas.berdasarkanPersen(nilai),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      labelPeriode == null
+                          ? 'Sisa Saldo Bulan Ini'
+                          : 'Sisa Saldo — $labelPeriode',
+                      style: tema.textTheme.titleSmall?.copyWith(
+                        color: warna.onSurfaceVariant,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _InfoRingkas(
-                      judul: 'Pemasukan',
-                      nilai: PemformatMataUang.format(totalPemasukan),
-                      warna: Colors.green,
+                  if (batasHarian != null)
+                    _Lencana(
+                      ikon: Icons.shield_moon_outlined,
+                      label: 'Batas aman harian',
+                      nilai: PemformatMataUang.format(batasHarian),
+                      warna: warna,
                     ),
-                    _InfoRingkas(
-                      judul: 'Pengeluaran',
-                      nilai: PemformatMataUang.format(totalPengeluaran),
-                      warna: Colors.red,
-                    ),
-                    _InfoRingkas(
-                      judul: 'Sisa Hari',
-                      nilai: '$sisaHari hari',
-                      warna: warna.primary,
-                    ),
-                  ],
-                ),
-                if (saatBuatPeriode != null) ...[
-                  const SizedBox(height: 16),
-                  FilledButton.tonalIcon(
-                    onPressed: saatBuatPeriode,
-                    icon: const Icon(Icons.event_available),
-                    label: const Text('Buat Periode Baru'),
+                ],
+              ),
+              const SizedBox(height: 8),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  PemformatMataUang.format(sisaSaldo),
+                  style: tema.textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: warna.primary,
                   ),
-                ] else if (tanggalAkhirPeriode != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    'Periode berakhir ${tanggalAkhirPeriode!}',
-                    style: tema.textTheme.bodySmall?.copyWith(
-                      color: warna.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: persenTerpakai),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, nilai, _) => Semantics(
+                    label:
+                        'Pemakaian anggaran ${nilai.toStringAsFixed(0)} persen',
+                    child: LinearProgressIndicator(
+                      value: (nilai / 100).clamp(0.0, 1.0),
+                      minHeight: 10,
+                      backgroundColor: warna.surfaceContainerHighest,
+                      color: WarnaBatas.berdasarkanPersen(nilai),
                     ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _InfoRingkas(
+                    judul: 'Pemasukan',
+                    nilai: PemformatMataUang.format(totalPemasukan),
+                    warna: warna.primary,
+                  ),
+                  _InfoRingkas(
+                    judul: 'Pengeluaran',
+                    nilai: PemformatMataUang.format(totalPengeluaran),
+                    warna: warna.error,
+                  ),
+                  _InfoRingkas(
+                    judul: 'Sisa Hari',
+                    nilai: '$sisaHari hari',
+                    warna: warna.primary,
                   ),
                 ],
+              ),
+              if (saatBuatPeriode != null) ...[
+                const SizedBox(height: 16),
+                FilledButton.tonalIcon(
+                  onPressed: saatBuatPeriode,
+                  icon: const Icon(Icons.event_available),
+                  label: const Text('Buat Periode Baru'),
+                ),
+              ] else if (tanggalAkhirPeriode != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Periode berakhir ${tanggalAkhirPeriode!}',
+                  style: tema.textTheme.bodySmall?.copyWith(
+                    color: warna.onSurfaceVariant,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),

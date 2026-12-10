@@ -50,8 +50,10 @@ Minimal 5 user uji coba menyatakan aplikasi membantu mereka sadar pola pengeluar
   transaksi; laporan & batas kategori memakai data nyata. Detail:
   [DOKUMENTASI_PERTEMUAN_7.md](./DOKUMENTASI_PERTEMUAN_7.md).
 - **v1.1** — pengerasan keamanan R-01…R-11 (PBKDF2, cleartext terbatas, backup mati,
-  log tanpa kebocoran) dan fitur filter tanggal, tutup periode, jam pengingat, serta
-  ekspor CSV. Detail: [DOKUMENTASI_FINAL_V1_1.md](./DOKUMENTASI_FINAL_V1_1.md).
+  log tanpa kebocoran), fitur filter tanggal, tutup periode, jam pengingat, dan
+  ekspor CSV, lalu pemolesan UI/UX: navigasi bawah 4 tab, kartu saldo bergradien
+  dengan batas aman harian, dan pencarian transaksi di riwayat. Detail:
+  [DOKUMENTASI_FINAL_V1_1.md](./DOKUMENTASI_FINAL_V1_1.md).
 
 ## Cara Menjalankan
 
@@ -65,7 +67,7 @@ Di terminal kedua:
 
 ```bash
 flutter pub get
-flutter test          # 255 test (termasuk API, UI, persistence, auth, lokasi)
+flutter test          # 275 test (termasuk API, UI, persistence, auth, lokasi)
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 ```
 

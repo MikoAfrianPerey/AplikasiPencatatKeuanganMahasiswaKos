@@ -25,7 +25,7 @@ class Tema {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
-        margin: EdgeInsets.zero,
+        margin: const EdgeInsets.symmetric(vertical: 4),
       ),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 3,
