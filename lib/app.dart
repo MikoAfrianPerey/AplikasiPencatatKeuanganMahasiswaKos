@@ -10,6 +10,7 @@ import 'data/repository/RepositoryProfil.dart';
 import 'data/repository/RepositoryProfilLokal.dart';
 import 'data/repository/RepositoryTransaksi.dart';
 import 'data/repository/RepositoryTransaksiApi.dart';
+import 'data/repository/RepositoryTransaksiSqlite.dart';
 import 'inti/routing/RuteAplikasi.dart';
 import 'inti/tema/Tema.dart';
 import 'layanan/LayananAuth.dart';
@@ -20,6 +21,23 @@ import 'provider/ProviderOnboarding.dart';
 import 'provider/ProviderPengaturan.dart';
 import 'provider/ProviderProfil.dart';
 import 'provider/ProviderTransaksi.dart';
+
+// Default SQLite agar APK rilis tetap berfungsi tanpa backend di HP fisik.
+RepositoryTransaksi pilihRepositoriTransaksi(
+  BantuanDatabase db, {
+  bool? pakaiApi,
+}) {
+  final api = pakaiApi ?? const bool.fromEnvironment('PAKAI_API');
+  if (!api) return RepositoryTransaksiSqlite(db);
+  return RepositoryTransaksiApi(
+    baseUri: Uri.parse(
+      const String.fromEnvironment(
+        'API_BASE_URL',
+        defaultValue: 'http://10.0.2.2:8080',
+      ),
+    ),
+  );
+}
 
 class AplikasiDompetKos extends StatelessWidget {
   const AplikasiDompetKos({super.key});
@@ -43,16 +61,10 @@ class AplikasiDompetKos extends StatelessWidget {
           create: (_) => RepositoryPeriodeBudgetSqlite(db),
         ),
         Provider<RepositoryTransaksi>(
-          create: (_) => RepositoryTransaksiApi(
-            baseUri: Uri.parse(
-              const String.fromEnvironment(
-                'API_BASE_URL',
-                defaultValue: 'http://10.0.2.2:8080',
-              ),
-            ),
-          ),
-          dispose: (_, repository) =>
-              (repository as RepositoryTransaksiApi).tutup(),
+          create: (_) => pilihRepositoriTransaksi(db),
+          dispose: (_, repository) {
+            if (repository is RepositoryTransaksiApi) repository.tutup();
+          },
         ),
         ChangeNotifierProvider<ProviderAuth>(
           create: (context) => ProviderAuth(context.read<LayananAuth>()),
