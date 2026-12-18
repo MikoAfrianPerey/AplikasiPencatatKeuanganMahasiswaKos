@@ -48,7 +48,8 @@ class DataBeranda {
   String namaKategori(int idKategori) =>
       cariKategori(idKategori)?.nama ?? 'Lain-lain';
 
-  int totalPemasukan() => anggaranPemasukan ?? _total(JenisTransaksi.pemasukan);
+  int totalPemasukan() =>
+      (anggaranPemasukan ?? 0) + _total(JenisTransaksi.pemasukan);
 
   int totalPengeluaran() => _total(JenisTransaksi.pengeluaran);
 

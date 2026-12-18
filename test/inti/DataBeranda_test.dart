@@ -215,9 +215,40 @@ void main() {
       expect(anggaran.totalPengeluaran(), 50000 + 100000 + 200000);
     });
 
-    test('transaksi pemasukan tidak ditambah dua kali di atas nominal', () {
-      final anggaran = data.denganAnggaran(2500000);
-      expect(anggaran.totalPemasukan(), 2500000);
+    Transaksi pemasukanPada(int id, DateTime tanggal, int jumlah) => Transaksi(
+          id: id,
+          idPeriodeBudget: 1,
+          idKategori: 1,
+          jenisTransaksi: JenisTransaksi.pemasukan,
+          jumlah: jumlah,
+          tanggalTransaksi: tanggal,
+          dibuatPada: tanggal,
+        );
+
+    test('pemasukan tambahan dalam periode menambah nominal', () {
+      final dataDenganPemasukan = DataBeranda(
+        transaksi: [
+          ...data.transaksi,
+          pemasukanPada(4, DateTime(2026, 10, 10), 500000),
+        ],
+        kategori: const [],
+      );
+      final anggaran = dataDenganPemasukan.denganAnggaran(2500000);
+      expect(anggaran.totalPemasukan(), 3000000);
+      expect(anggaran.totalPengeluaran(), 350000);
+    });
+
+    test('pemasukan di luar rentang periode tidak ikut menambah', () {
+      final dataDenganPemasukan = DataBeranda(
+        transaksi: [
+          pemasukanPada(1, DateTime(2026, 9, 30), 500000),
+        ],
+        kategori: const [],
+      );
+      final tersaring = dataDenganPemasukan
+          .denganRentang(DateTime(2026, 10, 1), DateTime(2026, 10, 31))
+          .denganAnggaran(2500000);
+      expect(tersaring.totalPemasukan(), 2500000);
     });
 
     test('anggaran tanpa periode tetap nol', () {
